@@ -76,8 +76,6 @@ A quadratura é um atrito que pede ajuste, e esta é praticamente exata. Netuno 
 
 No dia a dia, isso pode aparecer como idealizar pessoas ou projetos e se decepcionar depois, ou como sentir-se sem rumo em certas fases. O lado positivo é uma intuição e uma compaixão fora do comum, além de criatividade. Fique atento a sinais de fuga, como adiar decisões ou se perder em fantasias. Ajuda escrever o que você quer em frases concretas, conferir fatos antes de se encantar e reservar um tempo de silêncio ou arte para alimentar essa sensibilidade.
 
-### Fechamento
-
 Pense num barco com vela grande e leme na mão: o vento do Sagitário o impulsiona, as parcerias mostram o caminho, e a clareza vem de marcar o rumo no mapa antes de zarpar. Se você já se sentiu mais firme depois de nomear o que queria, esse é o seu jeito de navegar. Agora, para entender o que acontece quando o mar fica agitado e o coração pede abrigo, vamos a "A sua Lua".
 
 ## A sua Lua
@@ -175,33 +173,39 @@ Quando esse trio se entende, o resto do mapa ganha voz, e a forma como você pen
 
 ## Mente e comunicação
 
-### Mercúrio em Sagitário: uma mente que pensa em panorama
+### Uma mente que busca o quadro maior
 
-Mercúrio é o planeta que mostra como você pensa, aprende e se expressa. O seu está em Sagitário, signo que gosta de visão ampla, de sentido e de ir além do óbvio. Você tende a captar a ideia central rápido e a se interessar por perguntas grandes: para onde isso leva? O que isso significa? Costuma falar com franqueza e entusiasmo, e as conversas ficam melhores quando têm propósito.
+Mercúrio é o planeta do pensamento, do aprendizado e da fala. No seu mapa, ele está em Sagitário, o signo da curiosidade ampla, do otimismo e da busca de sentido. Sua mente tende a pensar em grande escala: você quer entender o porquê das coisas, ligar ideias distantes e extrair um ensinamento do que vive. Provavelmente aprende melhor quando o assunto tem propósito, e se entedia com detalhes soltos que não levam a lugar nenhum.
 
-O lado difícil é a pressa pelo quadro geral, que pode atropelar detalhes. Às vezes a franqueza sai mais dura do que você pretendia. Para expressar o melhor dessa posição, vale conferir um dado concreto antes de afirmar algo com convicção, por exemplo ler o contrato inteiro em vez de só o resumo. Vale também fazer uma pausa curta antes de dar uma opinião sincera. Evite prometer ou concluir antes de ter os fatos.
+Na conversa, você costuma ser direto e entusiasmado. Pode ser a pessoa que anima o grupo com uma ideia nova ou que fala a verdade sem rodeios. O lado difícil é a pressa em concluir e a franqueza que passa do ponto. Você pode prometer mais do que cabe na agenda ou soltar uma opinião sem medir o efeito.
 
-Mercúrio está muito perto do Sol, na mesma região do céu (uma conjunção, mais sutil). O Sol é o seu centro de identidade, e Mercúrio é a sua voz. Por isso, o que você pensa e o que você é caminham juntos: suas ideias refletem seus valores, e falar com clareza fortalece sua autoconfiança. O risco é confundir "o que eu penso" com "quem eu sou" e se defender demais quando alguém discorda. Ao ouvir uma crítica à sua ideia, lembre-se de que ela não é uma crítica a você.
+Para expressar o melhor dessa posição, foque em transformar o entusiasmo em algo concreto: depois de uma ideia, escreva os dois primeiros passos. Antes de dar uma opinião dura, pergunte-se se o outro pediu esse tipo de franqueza. Evite generalizar ("sempre", "ninguém") e concluir antes de ouvir a conversa inteira.
 
-### Mercúrio na casa 6: a mente a serviço da rotina
+### Pensar a serviço do dia a dia
 
-A casa 6 fala de trabalho cotidiano, hábitos e cuidado com o dia a dia. Com Mercúrio aí, você pensa melhor quando tem uma rotina para organizar, um problema prático para resolver ou algo para aperfeiçoar. Aprende fazendo: listas, processos, ajustes.
+Mercúrio está na casa 6, a casa da rotina, do trabalho cotidiano, da organização e do cuidado com os detalhes. Aqui, sua mente fica mais prática: você pensa melhor quando tem tarefas, métodos e problemas reais para resolver. Vênus está na mesma casa, o que traz gosto pela harmonia e pela boa convivência nas trocas de trabalho. Sua fala tende a ser mais cuidadosa quando você está num ambiente em que se sente bem tratado.
 
-Mercúrio também rege a casa 1, que fala de como você se apresenta ao mundo, e a casa 4, que fala de lar e raízes. Como ele está na casa 6, a forma como você se mostra e o clima de casa passam pela organização do cotidiano. Quando a rotina flui, você se sente claro e leve. Quando ela vira bagunça, suas ideias também embaralham.
+Essa casa também pede atenção às relações de troca e de conhecimento. Uma troca flui quando as pessoas combinam o que cada um faz, quando você sai da conversa com um próximo passo claro e quando perguntas e correções são bem-vindas. Está travada quando as conversas viram queixa repetida, quando as tarefas ficam vagas ou quando você guarda uma dúvida por receio de parecer menos competente. Observe se você sai de uma reunião sabendo exatamente o que fazer.
 
-Para reconhecer uma troca que flui, observe se a conversa termina com algo mais claro do que começou, se você sai com um próximo passo e com energia. Uma troca travada deixa você repetindo os mesmos pontos, com a sensação de não ter sido ouvido ou de ter falado demais. Nesse caso, prefira perguntas diretas ("o que você precisa de mim nisso?") e combinados por escrito. Evite se afogar em detalhes ou transformar toda conversa em avaliação do que está errado. Vênus também está nessa casa, e isso favorece conversas gentis e colaborativas: use esse tom para pedir ajuda sem dramatizar.
+Foque em rotinas de aprendizado pequenas e regulares, como vinte minutos de estudo por dia, e em combinar prazos e responsabilidades por escrito. Evite o excesso de autocrítica e a mania de resolver tudo sozinho para não precisar explicar.
 
-### Mercúrio e Marte: coragem de falar, pensamento que esquenta
+### Mercúrio como regente: como você se apresenta e onde mora
 
-Mercúrio, em Sagitário, está em sextil com nenhum planeta dos seus dados, mas o Sol, que fica colado nele, forma um trígono com Marte, o planeta da ação. Esse trígono é muito preciso e harmoniza a energia do Sol com a de Marte. Como Mercúrio acompanha o Sol de perto, essa fluidez chega à sua fala: as ideias saem com agilidade e você tem coragem de dizer o que pensa e de começar algo novo sem esperar o momento perfeito.
+Mercúrio rege duas casas no seu mapa: a casa 1, que fala da sua forma de se mostrar ao mundo, e a casa 4, que fala do lar, da família e das raízes. Na casa 1, isso significa que sua personalidade passa muito pela palavra: as pessoas formam uma imagem sua pelo que você diz, pergunta e comenta. Você se apresenta como alguém curioso e comunicativo, e seu jeito de pensar acaba sendo o seu cartão de visita.
 
-O lado difícil aparece quando a velocidade passa do ponto. Pensamento rápido e fala direta podem soar impacientes, e você pode responder antes de ouvir a pergunta inteira. Para coordenar isso, tente terminar de escutar antes de rebater, escrever uma mensagem importante e relê-la antes de enviar, e reservar os debates acalorados para quando você estiver descansado. Os conflitos e as explosões têm lugar próprio na seção "Ação e desejo".
+Na casa 4, o pensamento ganha um papel emocional. Conversas em casa, histórias de família e o que foi dito (ou calado) na infância pesam muito no seu mundo interno. Uma troca em família flui quando todos falam sem medo de julgamento e você sente que há escuta. Trava quando os assuntos importantes viram indireta ou silêncio.
 
-### Sua forma de aprender e conversar no dia a dia
+Como Mercúrio está na casa 6, sua identidade e seu lar se beneficiam de organização e de diálogo prático. Foque em conversas claras e regulares com quem mora com você, e em cuidar do que diz de si mesmo. Evite falar de si só pela lista de tarefas e não deixe os assuntos de família para "depois".
 
-Entre os seus planetas, a modalidade mutável aparece em quatro: Sol, Lua, Mercúrio e Netuno. Isso dá flexibilidade mental: você se adapta a novas informações, muda de abordagem com facilidade e aprende bem com variedade. O ponto de atenção é dispersar. Escolha um assunto por vez e dê a ele um prazo, como terminar um curso antes de começar outro. Evite acumular abas abertas, na tela e na cabeça.
+### Sol e Mercúrio: a mente colada à identidade
 
-Para fechar: a sua mente funciona como uma boa cozinha de casa, em que a vista é ampla pela janela, mas o fogo só rende quando os ingredientes estão separados e à mão. Visão grande e rotina organizada se completam. A seguir, "Amor e valores" mostra o que você busca quando o assunto é afeto.
+Sol e Mercúrio estão em conjunção, ou seja, juntos no mesmo signo, Sagitário, e bem próximos. O Sol representa quem você é e o que quer afirmar; Mercúrio, como você pensa e comunica. É um efeito de fusão, mais sutil que outros do seu mapa: o Sol dá a Mercúrio convicção e um sentido de propósito, e Mercúrio dá ao Sol voz e argumentos. Por isso, o que você pensa costuma parecer parte de você, e discordar de uma ideia sua pode soar como discordar da sua pessoa.
+
+O lado bom é a clareza de ideias e a facilidade de ensinar, inspirar e defender o que acredita. O lado difícil é a dificuldade de enxergar outro ponto de vista, porque a opinião vira identidade. Na prática, uma crítica a um projeto seu pode doer como crítica a você.
+
+Foque em separar a ideia de quem você é: diga a si mesmo "esta é uma hipótese minha" antes de defendê-la. Ao ouvir uma crítica, peça um exemplo concreto e espere um dia antes de responder. Evite discutir para vencer e tratar toda divergência como ataque.
+
+Sua mente funciona como um mapa de viagem: ela quer o horizonte, mas só chega lá com as paradas bem marcadas, como a lista de compras que transforma o desejo de cozinhar bem em jantar na mesa. Em "Amor e valores", vamos ver o que sua sensibilidade procura nos vínculos.
 
 ## Amor e valores
 
@@ -239,33 +243,55 @@ Você valoriza lealdade, verdade e cuidado concreto, e tem os recursos para vive
 
 ## Ação e desejo
 
-### Marte em Áries na casa 10: agir a partir do que você quer
+### Marte em Áries: energia que começa de verdade
 
-Marte é o planeta da energia, da iniciativa e do desejo. No seu mapa, ele está em Áries, o signo que ele mesmo rege, e na casa 10, a casa da carreira e da imagem pública. Isso sugere uma pessoa que rende mais quando age por vontade própria: começa rápido, gosta de abrir caminho e se anima ao assumir a frente de algo.
+Marte é o planeta da ação, da coragem e do desejo de ir atrás do que se quer. O seu está em Áries, o signo onde ele se sente em casa. Isso dá a você uma energia direta, rápida e competitiva. Você sente vontade e já quer agir, sem precisar de muita preparação.
 
-Por isso, vale saber distinguir os projetos que combinam com você dos que não combinam. Sinais de alinhamento: a energia sobe, você começa sem precisar ser empurrado(a), o tempo passa sem peso e você persiste mesmo diante de obstáculos. Sinais de desalinhamento: adiar sempre, sentir cansaço antes mesmo de começar, fazer só por obrigação ou para agradar alguém.
+No dia a dia, isso aparece quando você é a pessoa que propõe, que dá o primeiro passo, que não suporta ficar esperando uma decisão alheia. O desafio é o ritmo: o começo é fácil, a reta do meio é que pede fôlego.
 
-Um exercício simples: liste seus projetos atuais e responda, para cada um, "eu escolheria isso de novo?", "o que sinto ao começar?" e "o que me faria continuar?". O que evitar: assumir compromissos por culpa ou por impulso. Um "sim" dado no calor do momento costuma virar peso semanas depois.
+O que focar: dar nome ao que você quer antes de sair correndo. O que evitar: abrir cinco frentes ao mesmo tempo só pela empolgação do início.
+
+### Marte na casa 10: render quando o desejo é seu
+
+Sua energia de ação está na casa 10, a área da carreira, da reputação e do que você constrói em público. Isso sugere uma pessoa que quer ver resultado visível e ocupar um lugar de iniciativa. Marte está ainda ligado ao Sol por um trígono (aspecto de fluidez) muito preciso: sua vontade central e sua energia de ação se apoiam. Quando você quer algo de verdade, a disposição aparece com facilidade.
+
+Por isso, você rende mais quando age a partir do desejo real. Alguns sinais de que um projeto está alinhado a você: a energia sobe só de pensar nele, você começa sem precisar ser empurrado(a), o tempo passa sem peso e você segue firme mesmo diante de obstáculos.
+
+Sinais de que não está: adiar sempre, sentir cansaço antes mesmo de começar, fazer só por obrigação ou para agradar alguém.
+
+Um exercício simples: liste seus projetos atuais e, para cada um, responda: "Eu escolheria isso de novo?", "O que sinto ao começar?" e "O que me faria continuar?". As respostas mostram onde está sua força.
+
+O que evitar: assumir compromissos por culpa ou por impulso. Compromisso que nasce de um desses dois costuma virar peso.
 
 ### Do silêncio à explosão: seu jeito de lidar com conflitos
 
-Marte em Áries reage rápido, mas seu mapa mostra outro lado: Marte forma quadratura (um aspecto de atrito, em ângulo de 90°) com Plutão, o planeta da intensidade e do que fica guardado. O padrão possível é segurar, acumular e só reagir quando a paciência se esgota, e aí a reação sai maior do que a situação pede.
+Marte faz quadratura com Plutão, um aspecto de tensão muito próximo do exato. Marte é a ação e a raiva; Plutão é a intensidade, o poder e o que fica guardado no fundo. Plutão dá a Marte uma carga forte, e Marte dá a Plutão uma saída explosiva. O resultado possível é um padrão de segurar, acumular e só reagir quando a paciência acaba, e aí a reação sai maior do que a situação pedia.
 
-O lado positivo dessa quadratura é a força: você tem energia profunda para enfrentar o que for preciso e não desiste fácil. O lado difícil é a explosão tardia, que pode surpreender até você.
+Na prática: você engole um comentário, uma tarefa injusta ou um pedido fora de hora, repetidas vezes, até que um detalhe pequeno provoca uma resposta desproporcional.
 
-Aprenda a ler os sinais antes do estouro. No corpo: mandíbula travada, ombros tensos, respiração curta. No tom: respostas mais secas e ironia. Nos pensamentos: a mesma queixa voltando várias vezes. Quando isso aparecer, pergunte-se: "é algo pequeno, em que posso flexibilizar, ou é um limite que precisa de conversa?" Se for limite, fale cedo, em uma frase simples: "Isso me incomoda, e preciso que a gente ajuste."
+O lado positivo dessa tensão é uma força enorme: quando você canaliza essa intensidade, ganha coragem para enfrentar situações difíceis e não desiste fácil. O lado difícil é o estouro e o desgaste que ele deixa nas relações.
 
-### Quando a ação atropela a palavra
+Para se avisar antes do limite, observe:
 
-Pelo lado de Marte, sua energia de ação também influencia Mercúrio, o planeta da comunicação, mas aqui o seu mapa não traz uma quadratura entre os dois. O que ele oferece é o trígono entre Sol e Marte, que dá fluidez: seu jeito de ser e sua vontade caminham na mesma direção. Isso favorece falar com firmeza e naturalidade quando você está alinhado(a) ao que sente. Use essa fluidez: quando o assunto importa, diga cedo e com clareza. Evite confiar demais nela e agir antes de ouvir o outro lado.
+- no corpo: mandíbula travada, ombros duros, respiração curta;
+- no tom: voz mais seca, respostas monossilábicas;
+- nos pensamentos: a mesma queixa voltando várias vezes.
 
-### Ambição e persistência: quanto você sustenta o que começa
+Quando esses sinais aparecerem, pergunte-se: "É algo pequeno que posso flexibilizar ou é um limite que preciso dizer?". Se o assunto volta sempre, é limite. Fale cedo, com frases curtas e sobre o fato: "Quando isso acontece, eu fico sobrecarregado(a). Preciso que seja diferente." Falar na primeira vez custa menos do que explicar a explosão depois.
 
-Marte está na casa 10 e reina sobre a casa 11 (projetos e grupos), onde ele mesmo está. A ambição aparece ligada a reconhecimento e a causas coletivas. Sua persistência tem reforço: Marte, Júpiter, Saturno e Plutão são os quatro planetas em signos cardinais, os de iniciar e recomeçar. Isso mostra capacidade de se reinventar e de se reerguer de crises mais forte do que antes.
+### Ambição e persistência: quando seguir e quando mudar a rota
 
-Como perceber quando persistir. Vale continuar se o objetivo ainda faz sentido, se há progresso mesmo que lento e se o obstáculo é de método, não de propósito. Quando mudar a rota? Se a razão original deixou de existir, se o custo supera o ganho há muito tempo ou se você só continua por orgulho ou hábito. Marque uma data, por exemplo daqui a três meses, para rever o plano e pergunte: "se eu estivesse começando hoje, escolheria isso?"
+Seu mapa tem um tom de construção de longo prazo. Marte, Júpiter, Saturno e Plutão são os quatro planetas em signos cardinais, os que iniciam e abrem caminhos. Júpiter, Saturno e Plutão estão juntos em Capricórnio, e isso reforça a vontade de conquistar com método e resistência. Você tem capacidade de recomeçar e de se reerguer mais forte do que antes.
 
-Sua energia rende mais quando nasce de um desejo real e encontra espaço para ser dita antes de acumular. Anote hoje, em uma frase, um limite que você vem engolindo e escolha quando falar sobre ele. E, se quiser entender o que seu mapa pede de amadurecimento, a próxima seção, "Crescimento e desafios", fala exatamente disso.
+O risco é continuar por inércia, só porque já investiu muito. Como perceber a diferença:
+
+**Vale persistir quando:** o objetivo ainda faz sentido para você, há progresso mesmo que lento e o obstáculo é de método (falta de prática, plano mal ajustado), não de propósito.
+
+**É hora de mudar quando:** a razão original deixou de existir, o custo supera o ganho há muito tempo e você só continua por orgulho ou hábito.
+
+Marque uma data, como daqui a três meses, para rever o plano. Nesse dia, pergunte: "Se eu estivesse começando hoje, escolheria isso?". Se a resposta for sim, ajuste o método e siga. Se for não, mudar de rota é uma decisão madura, não uma derrota.
+
+Sua ação funciona melhor quando nasce do desejo, se comunica antes de acumular e é revista com honestidade. Escolha hoje um projeto da sua lista e responda por escrito à pergunta "eu escolheria isso de novo?". Depois, vale ver como esse mesmo ímpeto se transforma em aprendizado em "Crescimento e desafios".
 
 ## Crescimento e desafios
 

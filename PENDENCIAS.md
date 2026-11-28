@@ -96,7 +96,7 @@ ser resolvido antes de vender de verdade**. Ao concluir um item, apague-o daqui.
 
 ## Produtos
 
-- [ ] **Reformular e reativar o Mapa Profissional e o Mapa do Amor e Sexo.** Estão inativos desde a migração 24 (o site vende só o Mapa Astral Completo). Há versões revisadas à mão do Profissional como referência; o Amor ainda não foi revisado. Antes de reativar, reescrever as instruções das seções no formato do Completo.
+- [ ] **Reformular e reativar o Mapa Profissional e o Mapa do Amor e Sexo.** Estão inativos desde a migração 24 (o site vende só o Mapa Astral Completo). Há versões revisadas à mão do Profissional como referência; o Amor ainda não foi revisado. Antes de reativar, reescrever as instruções das seções no formato do Completo, marcando os trechos sobre aspectos com `[[se A tipo B]]…[[fim]]` (ver `lib/reports/aspect-guard.ts`).
 
 ## Jurídico e conteúdo
 
@@ -156,5 +156,6 @@ ser resolvido antes de vender de verdade**. Ao concluir um item, apague-o daqui.
 
 - [ ] Reembolso hoje é feito no painel do Mercado Pago; o admin só reprocessa
       relatórios. Decidir se o painel deve disparar reembolsos.
-- [ ] Impressão/PDF do relatório: conferir no celular e no Chrome desktop com um
-      relatório real (CSS de impressão já existe, só foi testado a tela).
+- [ ] PDF do mapa: depois de publicar, baixar um mapa real no celular e no
+      computador pelo botão **Salvar PDF** e folhear (o arquivo é montado pelo
+      site, em `/api/mapas/[id]/pdf`).

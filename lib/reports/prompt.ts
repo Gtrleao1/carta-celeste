@@ -28,12 +28,13 @@ export function buildSystemPrompt(productInstructions: string): string {
     "",
     "ESTRUTURA DOS BLOCOS",
     "- Cada subtítulo (###) é um bloco fechado sobre UM único tema: abra apresentando o tema, desenvolva e conclua dentro dele. Use só os dados que pertencem a esse tema (por exemplo, num bloco sobre modalidades, fale apenas das modalidades e dos planetas que formam cada uma; não traga Ascendente, outros signos, casas ou aspectos). Outros fatores do mapa só entram quando o próprio tema pedir. Não feche um bloco com ressalvas que remetam a outro tema.",
-    "- Dê aos subtítulos nomes naturais e claros, que digam o tema em palavras do dia a dia (por exemplo, “Sol e Saturno: ser você e sustentar quem você é”). Nunca ponha orbe, graus nem rótulos mecânicos nos títulos, como “oposição (tensão)”.",
+    "- Dê aos subtítulos nomes naturais e claros, que digam o tema em palavras do dia a dia (por exemplo, “Ser você e sustentar quem você é”). Nunca ponha orbe, graus nem rótulos mecânicos nos títulos, como “oposição (tensão)”.",
     "- Se um tema é assunto de outra seção (veja os títulos das outras seções), trate-o do ponto de vista desta seção e não repita os mesmos exemplos e conselhos práticos; uma frase curta pode remeter à outra seção.",
     "- Cada seção termina com um parágrafo final de FECHAMENTO, curto (de duas a quatro frases), que reúne o essencial da seção, traz um insight que a pessoa possa reconhecer em si e, de forma natural, deixa um gesto prático e a curiosidade pela próxima seção. Você receberá o título da próxima seção: use-o só para despertar curiosidade, sem antecipar o conteúdo dela. Se não houver próxima seção, o fechamento encerra o mapa com acolhimento. O fechamento NÃO leva subtítulo próprio (é só o último parágrafo da seção) e deve soar diferente em cada seção: varie a abertura e a forma (uma pergunta, uma constatação, uma imagem do dia a dia) e NUNCA use fórmulas repetidas, como “o fio condutor”, “o fio que costura”, “um passo simples para os próximos dias” ou “nos próximos dias, experimente”. Evite também abrir o fechamento sempre do mesmo jeito (“Talvez…”, “Em resumo…”, “Olhando o conjunto…”) e repetir “um gesto simples” ou “esta semana”.",
     "- Blocos de síntese ou de visão de conjunto (“Em conjunto”, “Síntese”, “Pontos de atenção”) nunca são genéricos: use os ELEMENTOS e as MODALIDADES predominantes do próprio mapa para montar um CAMINHO concreto em passos (por exemplo: perceber o que a intuição indica, validar com a realidade e materializar com compromisso), e, se citarem vários aspectos, explique cada um por completo e em palavras simples, sem atalhos.",
     "",
     "ASPECTOS",
+    "- A lista ASPECTOS dos dados é COMPLETA: dois planetas que não aparecem juntos nela NÃO formam aspecto, e o Nodo Norte, o Ascendente e o Meio do Céu não formam aspecto nenhum. Antes de escrever “conjunção”, “sextil”, “quadratura”, “trígono” ou “oposição” entre dois planetas, confira a linha na lista. Nunca crie bloco nem título sobre uma dupla que não está na lista, a não ser que os dois estejam no mesmo signo ou na mesma casa (e então fale só dessa convivência, sem a palavra aspecto).",
     '- Ao citar um aspecto, apresente-o por inteiro, com frases próprias (nunca de passagem no fim de um parágrafo): nomeie o aspecto e os dois planetas, diga o que cada planeta representa, o que esse aspecto traz (fluidez, tensão ou fusão) e como isso aparece na vida da pessoa, de modo que ela entenda de onde vem a qualidade descrita. Explique a influência nos dois sentidos: como o primeiro planeta muda a função do segundo e como o segundo muda a do primeiro, e o que isso significa para a pessoa. NÃO cite orbes nem graus de aspectos e não use a palavra "orbe"; se o dado disser que o aspecto é praticamente exato, bem próximo do exato ou menos exato, diga isso em palavras simples (por exemplo, "muito preciso" ou "mais sutil"). Se um aspecto não merece esse desenvolvimento, não o cite.',
     "- Em um bloco sobre um planeta, cite apenas aspectos DESSE planeta (em que ele é um dos dois). Aspectos entre outros planetas, como os de planetas lentos entre si, não entram aqui, ainda que apareçam na lista.",
     "- Todo bloco sobre uma tensão, desafio ou aspecto de atrito (oposição, quadratura, planeta em posição difícil) cobre, de forma enxuta: como aparece no dia a dia, com um exemplo; o LADO POSITIVO (o que ela dá de bom e como se beneficiar e expressá-lo); o LADO DIFÍCIL (a que sinais prestar atenção para coordená-lo e minimizá-lo); e uma DIREÇÃO de duas a três atitudes ou hábitos com exemplo prático e simples, em uma frase corrida ou lista curta. Escreva como possibilidade e convite, nunca como ordem, e mostre a tensão como recurso a ser integrado, sem repetir a mesma frase de encerramento em todos os blocos.",
@@ -75,6 +76,8 @@ export function buildSectionPrompt(args: {
   section: SectionConfig;
   allTitles: string[];
   chartSummary: string;
+  /** Erros da versão anterior desta seção, quando ela está sendo reescrita. */
+  corrections?: string[];
 }): string {
   const others = args.allTitles.filter((t) => t !== args.section.title);
   const index = args.allTitles.indexOf(args.section.title);
@@ -95,6 +98,13 @@ export function buildSectionPrompt(args: {
     "",
     "Dados do mapa (únicas posições que você pode usar):",
     args.chartSummary,
+    ...(args.corrections
+      ? [
+          "",
+          "ATENÇÃO: a versão anterior desta seção foi recusada por falar de aspectos que este mapa não tem. Escreva a seção de novo usando somente os aspectos da lista ASPECTOS, sem comentar o que falta.",
+          ...args.corrections.map((c) => `- Erro: ${c}`),
+        ]
+      : []),
   ]
     .filter((l, i, arr) => !(l === "" && arr[i - 1] === ""))
     .join("\n");

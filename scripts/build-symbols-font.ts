@@ -24,6 +24,13 @@ async function main() {
   const out = "app/fonts/noto-sans-symbols-astro.woff2";
   writeFileSync(out, subset);
   console.log(`${out}: ${subset.length} bytes`);
+
+  // O gerador do PDF não desenha WOFF2: leva o mesmo conjunto em TrueType.
+  const ttf = await subsetFont(readFileSync(input), GLYPHS, {
+    targetFormat: "sfnt",
+  });
+  writeFileSync("app/fonts/pdf/simbolos.ttf", ttf);
+  console.log(`app/fonts/pdf/simbolos.ttf: ${ttf.length} bytes`);
 }
 
 main().catch((e) => {

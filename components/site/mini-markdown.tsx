@@ -35,7 +35,10 @@ export function MiniMarkdown({
         switch (block.type) {
           case "ul":
             return (
-              <ul key={i} className="list-disc space-y-1 pl-5">
+              <ul
+                key={i}
+                className="marker:text-primary list-disc space-y-1 pl-5"
+              >
                 {block.items.map((item, j) => (
                   <li key={j}>
                     <Inlines items={item} />
@@ -45,7 +48,10 @@ export function MiniMarkdown({
             );
           case "ol":
             return (
-              <ol key={i} className="list-decimal space-y-1 pl-5">
+              <ol
+                key={i}
+                className="marker:text-primary list-decimal space-y-1 pl-5"
+              >
                 {block.items.map((item, j) => (
                   <li key={j}>
                     <Inlines items={item} />
@@ -62,14 +68,19 @@ export function MiniMarkdown({
                     ? `${headingIdPrefix}-sub-${h3Count++}`
                     : undefined
                 }
-                className="font-heading print-avoid-break mt-2 scroll-mt-40 text-xl font-semibold"
+                // Bem maior que o texto (a Cormorant tem letra baixa) e em
+                // latão; o tamanho acompanha o do texto ao redor.
+                className="font-heading text-primary print-avoid-break mt-6 scroll-mt-40 text-[1.5em] leading-tight font-semibold text-balance first:mt-0"
               >
                 <Inlines items={block.inlines} />
               </h3>
             );
           case "h4":
             return (
-              <h4 key={i} className="print-avoid-break mt-1 font-semibold">
+              <h4
+                key={i}
+                className="font-heading print-avoid-break mt-3 text-[1.2em] leading-snug font-semibold first:mt-0"
+              >
                 <Inlines items={block.inlines} />
               </h4>
             );

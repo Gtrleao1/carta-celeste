@@ -73,7 +73,7 @@ export default function PrototypePage() {
   });
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-10">
+    <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 py-10">
       <header className="grid gap-1">
         <p className="text-primary text-sm font-medium tracking-widest uppercase">
           Protótipo

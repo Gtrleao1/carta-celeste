@@ -79,6 +79,7 @@ export default async function MapaPage({
   return (
     <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] gap-3 px-4 py-4">
       <ReportView
+        pdfHref={`/api/mapas/${id}/pdf`}
         productName={product?.name ?? "Seu mapa astral"}
         personName={birth?.name ?? null}
         birthSummary={birthSummary}

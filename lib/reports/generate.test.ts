@@ -617,7 +617,92 @@ describe("runGeneration", () => {
   });
 });
 
+describe("aspecto que o mapa não tem", () => {
+  // O Ascendente nunca forma aspecto: a frase é falsa em qualquer mapa.
+  const INVENTED = "O Ascendente em trígono com a Lua suaviza tudo.";
+  const WRONG = `### Tema\n\n${LONG_TEXT}\n\n${INVENTED}`;
+
+  const writerWith = (texts: string[]) => {
+    const prompts: string[] = [];
+    const writer: SectionWriter = {
+      async write(req) {
+        prompts.push(req.prompt);
+        const text = texts[Math.min(prompts.length, texts.length) - 1];
+        return { text, inputTokens: 10, outputTokens: 5 };
+      },
+    };
+    return { writer, prompts };
+  };
+
+  const run = async (writer: SectionWriter, config = sectionsConfig(1)) => {
+    const clock = { t: 0 };
+    const db = memoryStore({ config, clock });
+    const result = await runGeneration(ORDER_ID, {
+      store: db.store,
+      writer,
+      notify: notifier().notify,
+      now: () => clock.t,
+      options: FAST,
+    });
+    return { db, result };
+  };
+
+  it("recusa o texto, pede a correção dizendo o erro e aceita a nova versão", async () => {
+    const { writer, prompts } = writerWith([WRONG, LONG_TEXT]);
+    const { db, result } = await run(writer);
+
+    expect(result.state).toBe("ready");
+    expect(prompts).toHaveLength(2);
+    expect(prompts[0]).not.toContain("foi recusada");
+    expect(prompts[1]).toContain("foi recusada");
+    expect(prompts[1]).toContain("trígono entre Ascendente e Lua");
+    expect(db.report().sections[0].content).toBe(LONG_TEXT);
+    // Os créditos das duas chamadas entram na conta.
+    expect(db.report().tokens).toEqual([20, 10]);
+  });
+
+  it("se insistir até a última tentativa, retira o trecho e entrega o resto", async () => {
+    const { writer, prompts } = writerWith([WRONG]);
+    const { db, result } = await run(writer);
+
+    expect(result.state).toBe("ready");
+    expect(prompts).toHaveLength(3);
+    const saved = db.report().sections[0].content;
+    expect(saved).not.toContain("Ascendente");
+    expect(saved).toContain("palavra");
+  });
+
+  it("se sobrar pouco texto, a seção falha em vez de sair incompleta", async () => {
+    const mostlyWrong = `### Tema\n\n${`${INVENTED} `.repeat(30)}`;
+    const { db, result } = await run(writerWith([mostlyWrong]).writer);
+
+    expect(result.state).toBe("failed");
+    expect(db.report().sections[0].content).toBe("");
+  });
+
+  it("só manda à IA o trecho condicional que o mapa confirma", async () => {
+    const config = sectionsConfig(1);
+    config[0].instructions =
+      "Base. [[se Sol aspecto Sol]]Trecho que não vale.[[fim]]Fim das instruções.";
+    const { writer, prompts } = writerWith([LONG_TEXT]);
+    await run(writer, config);
+
+    expect(prompts[0]).toContain("Base. Fim das instruções.");
+    expect(prompts[0]).not.toContain("Trecho que não vale");
+    expect(prompts[0]).not.toContain("[[");
+  });
+});
+
 describe("cleanText", () => {
+  it("tira o subtítulo de fechamento e mantém o parágrafo", () => {
+    expect(
+      cleanText("### Sol\n\nTexto.\n\n### Fechamento\n\nAté a próxima."),
+    ).toBe("### Sol\n\nTexto.\n\nAté a próxima.");
+    expect(cleanText("### Para fechar o dia\n\nFica.")).toBe(
+      "### Para fechar o dia\n\nFica.",
+    );
+  });
+
   it("tira cercas de código em volta do texto todo, mas preserva o resto", () => {
     expect(cleanText("```markdown\n### Título\n\nTexto.\n```")).toBe(
       "### Título\n\nTexto.",

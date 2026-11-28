@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { hasBrokenMarker } from "@/lib/reports/aspect-guard";
+
 /** `49,90` ou `49.90` ou `49` -> 4990 centavos; `null` se o valor não for um preço. */
 export function parsePriceToCents(input: string): number | null {
   const text = input.trim().replace(/^R\$\s*/i, "");
@@ -44,7 +46,11 @@ export const sectionSchema = z.object({
     .string()
     .trim()
     .min(10, "Descreva o que a IA deve escrever nesta seção.")
-    .max(3000, "No máximo 3000 caracteres."),
+    .max(3000, "No máximo 3000 caracteres.")
+    .refine(
+      (text) => !hasBrokenMarker(text),
+      "Trecho condicional mal escrito. Use: [[se Marte quadratura Mercúrio]]texto[[fim]] (vale conjunção, sextil, quadratura, trígono, oposição, várias separadas por | ou a palavra aspecto).",
+    ),
   needs_houses: z.boolean().optional(),
 });
 

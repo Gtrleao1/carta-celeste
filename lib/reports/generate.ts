@@ -1,6 +1,11 @@
 import { computeChart, type ChartData, type ChartInput } from "@/lib/astro";
 import { WriteError, type SectionWriter } from "@/lib/ai/types";
 
+import {
+  findAspectProblems,
+  removeAspectProblems,
+  resolveInstructions,
+} from "./aspect-guard";
 import { summarizeChart } from "./chart-summary";
 import {
   MIN_WORDS,
@@ -122,10 +127,21 @@ export type GenerationDeps = {
 
 const noop = async () => {};
 
-/** Tira cercas de código que a IA às vezes coloca em volta de todo o texto. */
+/** Categoria gravada na seção recusada pela conferência de aspectos. */
+const ASPECT_ERROR = "aspecto_inexistente";
+
+/**
+ * Tira cercas de código que a IA às vezes coloca em volta de todo o texto e o
+ * subtítulo "Fechamento" (o último parágrafo da seção não leva título).
+ */
 export function cleanText(text: string): string {
   const fenced = /^```(?:markdown|md)?\s*\n([\s\S]*?)\n```$/i.exec(text.trim());
-  return (fenced ? fenced[1] : text).trim();
+  return (fenced ? fenced[1] : text)
+    .replace(
+      /^#{1,6}[ \t]+(?:Fechamento|Para fechar|Conclusão)[ \t]*(?:\r?\n)+/gim,
+      "",
+    )
+    .trim();
 }
 
 /**
@@ -216,6 +232,9 @@ export async function runGeneration(
     const hardEnd = t0 + opts.hardBudgetMs;
     let halted = false;
     let haltReason = "autenticacao" as "autenticacao" | "sem_credito";
+    // O que a conferência recusou em cada seção, para pedir a correção à IA. Se
+    // a nova tentativa cair em outro job, vai só o aviso geral.
+    const rejected = new Map<string, string[]>();
 
     const generateOne = async (state: SectionState) => {
       const config = configByKey.get(state.key);
@@ -243,15 +262,50 @@ export async function runGeneration(
         const result = await writer.write({
           system,
           prompt: buildSectionPrompt({
-            section: config,
+            // Só chegam à IA as instruções sobre aspectos que este mapa tem.
+            section: {
+              ...config,
+              instructions: resolveInstructions(config.instructions, chart),
+            },
             allTitles,
             chartSummary: summary,
+            corrections:
+              rejected.get(state.key) ??
+              (state.error === ASPECT_ERROR ? [] : undefined),
           }),
           maxTokens: opts.maxTokens,
           timeoutMs: Math.max(5_000, hardEnd - now() - 1_000),
         });
-        const text = cleanText(result.text);
+        let text = cleanText(result.text);
         if (countWords(text) < MIN_WORDS) throw new WriteError("texto_cortado");
+
+        // Conferência contra o mapa calculado: a IA não decide quais aspectos
+        // existem. Errou, reescreve; na última tentativa, o trecho é retirado.
+        const problems = findAspectProblems(text, chart);
+        if (problems.length > 0) {
+          const attempts = state.attempts + 1;
+          log(
+            `seção "${state.key}": ${problems.length} trecho(s) sobre aspecto inexistente, tentativa ${attempts}/${opts.maxAttempts}`,
+          );
+          if (attempts < opts.maxAttempts) {
+            rejected.set(
+              state.key,
+              problems.map((p) => p.claim),
+            );
+            await store.applySection(report.id, state.key, {
+              status: "pending",
+              attempts,
+              error: ASPECT_ERROR,
+              inputTokens: result.inputTokens,
+              outputTokens: result.outputTokens,
+            });
+            return;
+          }
+          text = removeAspectProblems(text, chart);
+          if (countWords(text) < MIN_WORDS) {
+            throw new WriteError("texto_cortado");
+          }
+        }
 
         await store.applySection(report.id, state.key, {
           content: text,

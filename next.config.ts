@@ -15,6 +15,10 @@ const supabaseHost = (() => {
 const nextConfig: NextConfig = {
   // Não anuncia a tecnologia do servidor (cabeçalho X-Powered-By).
   poweredByHeader: false,
+  // As fontes do PDF são lidas do disco pela rota: precisam ir junto na função.
+  outputFileTracingIncludes: {
+    "/api/mapas/**": ["./app/fonts/pdf/**/*"],
+  },
   async headers() {
     return [
       {

@@ -197,7 +197,9 @@ export function ReportReader({
 
   return (
     // `flex` no celular: só assim o menu fica preso no topo ao rolar o texto.
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)_18rem] xl:grid-cols-[13rem_minmax(0,1fr)_22rem] xl:gap-8">
+    // No papel (Ctrl+P) vira bloco comum: grade e flex quebrados entre páginas
+    // faziam o texto sair por cima das tabelas.
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)_18rem] xl:grid-cols-[13rem_minmax(0,1fr)_22rem] xl:gap-8 print:block">
       {/* Partes e subtópicos; no desktop, as ações ficam logo abaixo. */}
       <div className="no-print bg-background border-border/60 sticky top-16 z-20 min-w-0 border-b py-2 lg:top-20 lg:flex lg:max-h-[calc(100dvh-5.5rem)] lg:flex-col lg:gap-3 lg:self-start lg:border-0 lg:bg-transparent lg:py-0">
         <nav
@@ -303,7 +305,7 @@ export function ReportReader({
       {/* Texto: corrido no celular; uma parte por vez no desktop. */}
       <article
         id="leitor-texto"
-        className="grid min-w-0 scroll-mt-20 gap-12 lg:order-2 lg:block"
+        className="grid min-w-0 scroll-mt-20 gap-12 lg:order-2 lg:block print:block"
       >
         {parts.map((p, i) => (
           <section
@@ -316,9 +318,10 @@ export function ReportReader({
               " print:break-before-page"
             }
           >
+            {/* Título da parte: o maior nível, com filete de latão embaixo. */}
             <h2
               id={`titulo-${p.key}`}
-              className="font-heading text-3xl font-semibold"
+              className="font-heading after:bg-primary mb-2 text-4xl leading-tight font-semibold text-balance after:mt-3 after:block after:h-px after:w-16 lg:text-[2.75rem]"
             >
               {p.title}
             </h2>

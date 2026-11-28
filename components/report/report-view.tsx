@@ -1,5 +1,5 @@
 import { ChartWheel } from "@/components/chart/chart-wheel";
-import { PrintButton } from "@/components/report/print-button";
+import { PdfButton } from "@/components/report/pdf-button";
 import {
   ReportReader,
   type ReaderPart,
@@ -82,12 +82,15 @@ const Cell = ({ children }: { children: React.ReactNode }) => (
  * recebe dados já prontos; nada aqui calcula posições.
  */
 export function ReportView({
+  pdfHref,
   productName,
   personName,
   birthSummary,
   chart,
   sections,
 }: {
+  /** Endereço que baixa o PDF deste mapa. */
+  pdfHref: string;
   productName: string;
   /** De quem é o mapa, ou `null` se o perfil foi apagado. */
   personName: string | null;
@@ -167,7 +170,7 @@ export function ReportView({
         <ReportReader
           parts={parts}
           focusByKey={focusByKey}
-          actions={<PrintButton />}
+          actions={<PdfButton href={pdfHref} />}
           wheel={
             <ChartWheel
               chart={chart}
