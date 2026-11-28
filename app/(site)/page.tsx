@@ -109,8 +109,9 @@ export default async function Home() {
       </Suspense>
 
       {/* 1. Hero */}
-      <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-2 md:py-20">
-        <div className="grid gap-6">
+      <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-8 md:grid-cols-2 md:py-6">
+        {/* O respiro embaixo (altura da legenda) centraliza o texto com a roda. */}
+        <div className="grid gap-6 md:pb-16">
           <p className="text-primary text-sm font-medium tracking-widest uppercase">
             Mapa astral personalizado
           </p>
@@ -148,7 +149,12 @@ export default async function Home() {
             </p>
           )}
         </div>
-        <div className="mx-auto w-full max-w-[520px]">
+        {/*
+         * No computador a roda acompanha a altura da janela, para a abertura
+         * (com a legenda) caber na primeira tela: uma roda maior que a tela
+         * empurrava o texto para baixo e deixava um vazio sob o menu.
+         */}
+        <div className="mx-auto w-full max-w-[520px] md:max-w-[clamp(20rem,calc(100svh-12rem),32.5rem)]">
           <SkyWheel />
         </div>
       </section>
