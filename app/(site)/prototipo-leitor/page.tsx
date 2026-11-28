@@ -5,6 +5,11 @@ import type { Metadata } from "next";
 
 import { ChartWheel } from "@/components/chart/chart-wheel";
 import {
+  ChartTables,
+  TABLES_ID,
+  WheelTables,
+} from "@/components/report/chart-tables";
+import {
   ReportReader,
   type ReaderPart,
 } from "@/components/report/report-reader";
@@ -93,6 +98,17 @@ export default function PrototypePage() {
       <ReportReader
         parts={parts}
         focusByKey={focusByKey}
+        tablesId={TABLES_ID}
+        zoom={{
+          wheel: (
+            <ChartWheel
+              chart={exampleChart}
+              idPrefix="leitor-ampliada"
+              title="Roda ampliada do mapa astral de exemplo"
+            />
+          ),
+          tables: <WheelTables chart={exampleChart} />,
+        }}
         wheel={
           <ChartWheel
             chart={exampleChart}
@@ -102,6 +118,8 @@ export default function PrototypePage() {
           />
         }
       />
+
+      <ChartTables chart={exampleChart} />
     </div>
   );
 }

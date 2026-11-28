@@ -1,5 +1,6 @@
 "use client";
 
+import { ZoomIn } from "lucide-react";
 import {
   useEffect,
   useRef,
@@ -8,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { WheelDialog } from "@/components/report/wheel-dialog";
+import { buttonVariants } from "@/components/ui/button";
 import { applyFocus } from "@/lib/reader/apply-focus";
 import { EMPTY_FOCUS, type Focus } from "@/lib/reader/focus";
 
@@ -61,6 +64,8 @@ export function ReportReader({
   focusByKey,
   wheel,
   actions,
+  zoom,
+  tablesId,
 }: {
   parts: ReaderPart[];
   focusByKey: Record<string, Focus>;
@@ -68,12 +73,17 @@ export function ReportReader({
   wheel: ReactNode;
   /** Ações do mapa (salvar em PDF): abaixo do menu; no celular, no fim do texto. */
   actions?: ReactNode;
+  /** Mandala ampliada (roda inteira) e as tabelas que a acompanham. */
+  zoom: { wheel: ReactNode; tables: ReactNode };
+  /** Id da seção das tabelas completas, no fim da página. */
+  tablesId: string;
 }) {
   const [active, setActive] = useState(0);
   /** A parte ativa está com os subtópicos abertos no menu? */
   const [open, setOpen] = useState(false);
   const [activeSub, setActiveSub] = useState<string | null>(null);
   const [visited, setVisited] = useState<Set<number>>(new Set([0]));
+  const [zoomed, setZoomed] = useState(false);
   const desktop = useSyncExternalStore(
     subscribeDesktop,
     () => window.matchMedia(DESKTOP).matches,
@@ -184,6 +194,13 @@ export function ReportReader({
     goPart(i);
   }
 
+  function goTables() {
+    history.replaceState(null, "", `#${tablesId}`);
+    document
+      .getElementById(tablesId)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   function goSub(partIndex: number, subId: string) {
     setActiveSub(subId);
     history.replaceState(null, "", `#${subId}`);
@@ -283,6 +300,34 @@ export function ReportReader({
                 </li>
               );
             })}
+            {/*
+             * Última opção, com o mesmo desenho das partes: leva às tabelas,
+             * no fim da página (não conta como parte do texto).
+             */}
+            <li className="shrink-0 lg:shrink">
+              <a
+                href={`#${tablesId}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  goTables();
+                }}
+                className={
+                  partItem +
+                  "border-border text-muted-foreground hover:text-foreground hover:bg-muted/50 lg:border-transparent"
+                }
+              >
+                <span aria-hidden="true" className="w-3 shrink-0" />
+                <span className="whitespace-nowrap lg:flex-1 lg:whitespace-normal">
+                  Tabelas do mapa
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="text-muted-foreground hidden shrink-0 lg:inline"
+                >
+                  ›
+                </span>
+              </a>
+            </li>
           </ol>
         </nav>
         {actions && <div className="hidden shrink-0 lg:block">{actions}</div>}
@@ -290,9 +335,30 @@ export function ReportReader({
 
       {/* Roda: no desktop, fixa à direita; no celular, inteira antes do texto. */}
       <div className="grid justify-items-center gap-2 lg:sticky lg:top-20 lg:order-3 lg:self-start print:static">
-        <div ref={wheelRef} className="w-full max-w-[20rem] lg:max-w-none">
+        {/*
+         * Tocar na mandala amplia. É um atalho para mouse e toque; pelo
+         * teclado, o botão logo abaixo faz o mesmo.
+         */}
+        <div
+          ref={wheelRef}
+          onClick={() => setZoomed(true)}
+          className="w-full max-w-[20rem] cursor-zoom-in lg:max-w-none print:cursor-auto"
+        >
           {wheel}
         </div>
+        <button
+          type="button"
+          onClick={() => setZoomed(true)}
+          aria-haspopup="dialog"
+          className={buttonVariants({
+            variant: "outline",
+            size: "lg",
+            className: "no-print h-11 gap-2 lg:h-9",
+          })}
+        >
+          <ZoomIn aria-hidden="true" />
+          Ampliar mandala e ver tabelas
+        </button>
         <p
           aria-live="polite"
           className="text-muted-foreground no-print hidden text-center text-sm lg:block"
@@ -363,6 +429,18 @@ export function ReportReader({
           </div>
         )}
       </article>
+
+      <WheelDialog
+        open={zoomed}
+        onClose={() => setZoomed(false)}
+        onSeeTables={() => {
+          setZoomed(false);
+          // Só depois de fechar: com a janela aberta a página não rola.
+          requestAnimationFrame(() => requestAnimationFrame(goTables));
+        }}
+        wheel={zoom.wheel}
+        tables={zoom.tables}
+      />
     </div>
   );
 }

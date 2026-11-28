@@ -18,7 +18,7 @@ import { polar, spreadAngles, wheelAngle } from "./geometry";
 
 /** Símbolos astrológicos; U+FE0E força a versão de texto (não emoji). */
 const TEXT = "︎";
-const SIGN_GLYPHS = [
+export const SIGN_GLYPHS = [
   "♈",
   "♉",
   "♊",
@@ -32,7 +32,7 @@ const SIGN_GLYPHS = [
   "♒",
   "♓",
 ].map((g) => g + TEXT);
-const PLANET_GLYPHS: Record<string, string> = {
+export const PLANET_GLYPHS: Record<string, string> = {
   sun: "☉",
   moon: "☽",
   mercury: "☿",

@@ -179,6 +179,11 @@
   }
 }
 
+/* Com a mandala ampliada aberta, a página atrás não rola. */
+html:has(.mandala-dialog[open]) {
+  overflow: hidden;
+}
+
 /* Roda do céu (home): signo e casa acesos do Sol e da Lua. Só opacidade muda. */
 .wheel-hl {
   opacity: 0;
