@@ -113,7 +113,7 @@ describe("safeNextPath", () => {
     expect(safeNextPath("/meus-mapas/123?x=1")).toBe("/meus-mapas/123?x=1");
   });
 
-  it("volta para /conta em redirecionamentos externos ou malformados", () => {
+  it("volta para Meus mapas em redirecionamentos externos ou malformados", () => {
     for (const bad of [
       null,
       undefined,
@@ -124,7 +124,7 @@ describe("safeNextPath", () => {
       "evil.com",
       "/ok\n/x",
     ]) {
-      expect(safeNextPath(bad as string | null)).toBe("/conta");
+      expect(safeNextPath(bad as string | null)).toBe("/meus-mapas");
     }
   });
 });

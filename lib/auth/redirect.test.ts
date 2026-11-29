@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { afterSignInPath, isPurchasePath, safeNextPath } from "./redirect";
 
 describe("safeNextPath", () => {
-  it("aceita só caminhos internos; o resto vira /conta", () => {
+  it("aceita só caminhos internos; o resto vira Meus mapas", () => {
     expect(safeNextPath("/comprar/mapa-astral-completo")).toBe(
       "/comprar/mapa-astral-completo",
     );
@@ -15,7 +15,9 @@ describe("safeNextPath", () => {
       null,
       undefined,
     ]) {
-      expect(safeNextPath(bad as string | null | undefined)).toBe("/conta");
+      expect(safeNextPath(bad as string | null | undefined)).toBe(
+        "/meus-mapas",
+      );
     }
   });
 });
@@ -43,8 +45,12 @@ describe("afterSignInPath (quem já tinha conta e entrou)", () => {
     expect(afterSignInPath("/admin")).toBe("/admin");
   });
 
-  it("sem destino ou com destino inseguro, vai para /conta", () => {
-    expect(afterSignInPath(null)).toBe("/conta");
-    expect(afterSignInPath("https://outro.site")).toBe("/conta");
+  it("sem destino ou com destino inseguro, vai para Meus mapas", () => {
+    expect(afterSignInPath(null)).toBe("/meus-mapas");
+    expect(afterSignInPath("https://outro.site")).toBe("/meus-mapas");
+  });
+
+  it("quem pediu a área da conta continua indo para ela", () => {
+    expect(afterSignInPath("/conta")).toBe("/conta");
   });
 });

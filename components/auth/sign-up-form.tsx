@@ -8,6 +8,7 @@ import { ConfirmEmailNotice } from "@/components/auth/confirm-email-notice";
 import { ExistingAccountNotice } from "@/components/auth/existing-account-notice";
 import { Field, FormMessage, SubmitButton } from "@/components/auth/form-parts";
 import type { FormState } from "@/lib/auth/form-state";
+import { DEFAULT_PATH } from "@/lib/auth/redirect";
 
 export function SignUpForm({ next }: { next: string }) {
   const [state, action] = useActionState<FormState, FormData>(signUp, {});
@@ -104,7 +105,7 @@ export function SignUpForm({ next }: { next: string }) {
           Já tem conta?{" "}
           <Link
             href={
-              next !== "/conta"
+              next !== DEFAULT_PATH
                 ? `/entrar?next=${encodeURIComponent(next)}`
                 : "/entrar"
             }

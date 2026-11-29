@@ -7,6 +7,7 @@ import { signIn } from "@/app/(auth)/actions";
 import { Field, FormMessage, SubmitButton } from "@/components/auth/form-parts";
 import { buttonVariants } from "@/components/ui/button";
 import type { FormState } from "@/lib/auth/form-state";
+import { DEFAULT_PATH } from "@/lib/auth/redirect";
 
 export function SignInForm({
   next,
@@ -17,7 +18,7 @@ export function SignInForm({
   purchase?: boolean;
 }) {
   const [state, action] = useActionState<FormState, FormData>(signIn, {});
-  const signUpHref = `/cadastro${next !== "/conta" ? `?next=${encodeURIComponent(next)}` : ""}`;
+  const signUpHref = `/cadastro${next !== DEFAULT_PATH ? `?next=${encodeURIComponent(next)}` : ""}`;
 
   return (
     <form action={action} className="grid gap-4" noValidate>

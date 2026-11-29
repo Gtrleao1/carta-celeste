@@ -23,9 +23,9 @@ export default async function SegurancaPage({
   searchParams,
 }: PageProps<"/conta/seguranca">) {
   const params = await searchParams;
-  const next = safeNextPath(
-    typeof params.next === "string" ? params.next : null,
-  );
+  // Sem destino no endereço, quem confirma o código continua na área da conta.
+  const next =
+    typeof params.next === "string" ? safeNextPath(params.next) : "/conta";
 
   const supabase = await createClient();
   const {

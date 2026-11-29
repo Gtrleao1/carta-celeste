@@ -1,5 +1,6 @@
 "use client";
 
+import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -32,7 +33,7 @@ const CUSTOMER: Item[] = [
 /**
  * Menu do site. Muda com a sessão (ver `VISITOR` e `CUSTOMER`) e termina em
  * "Entrar" ou "Minha conta". No celular tudo fica num painel aberto pelo botão
- * "Menu".
+ * de três traços (decisão do dono).
  */
 export function MainNav() {
   const pathname = usePathname();
@@ -84,12 +85,17 @@ export function MainNav() {
       {/* Celular */}
       <button
         type="button"
-        className="border-border hover:bg-muted inline-flex h-11 items-center rounded-lg border px-4 text-sm font-medium md:hidden"
+        className="border-border hover:bg-muted focus-visible:ring-ring/60 grid size-11 place-items-center rounded-lg border outline-none focus-visible:ring-3 md:hidden"
+        aria-label={open ? "Fechar menu" : "Abrir menu"}
         aria-expanded={open}
         aria-controls="menu-movel"
         onClick={() => setOpen((v) => !v)}
       >
-        {open ? "Fechar" : "Menu"}
+        {open ? (
+          <X aria-hidden="true" className="size-6" />
+        ) : (
+          <Menu aria-hidden="true" className="size-6" />
+        )}
       </button>
 
       {open && (

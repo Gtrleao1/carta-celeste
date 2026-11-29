@@ -1,6 +1,13 @@
 /**
+ * Para onde vai quem entra sem um destino definido: "Meus mapas" (decisão do
+ * dono), e não os dados da conta.
+ */
+export const DEFAULT_PATH = "/meus-mapas";
+
+/**
  * Valida o parâmetro `next` de redirecionamento: só aceita caminhos internos
- * (evita "open redirect" para outro site). Volta para /conta se for inválido.
+ * (evita "open redirect" para outro site). Volta para `DEFAULT_PATH` se faltar
+ * ou for inválido.
  */
 export function safeNextPath(next: string | null | undefined): string {
   if (
@@ -10,7 +17,7 @@ export function safeNextPath(next: string | null | undefined): string {
     next.includes("\\") ||
     /[\u0000-\u001f]/.test(next)
   ) {
-    return "/conta";
+    return DEFAULT_PATH;
   }
   return next;
 }
@@ -27,5 +34,5 @@ export const isPurchasePath = (path: string) =>
  */
 export function afterSignInPath(next: string | null | undefined): string {
   const path = safeNextPath(next);
-  return isPurchasePath(path) ? "/meus-mapas" : path;
+  return isPurchasePath(path) ? DEFAULT_PATH : path;
 }

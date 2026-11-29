@@ -42,8 +42,11 @@ export default async function Home() {
 
       {/* 1. Hero */}
       <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-8 md:grid-cols-2 md:py-6">
-        {/* O respiro embaixo (altura da legenda) centraliza o texto com a roda. */}
-        <div className="grid gap-6 md:pb-16">
+        {/*
+         * No computador o texto fica um pouco abaixo do centro da coluna (roda
+         * e legenda), para não sobrar um vazio embaixo dele.
+         */}
+        <div className="grid gap-6 md:pt-8">
           <p className="text-primary text-sm font-medium tracking-widest uppercase">
             Mapa astral personalizado
           </p>
@@ -74,12 +77,6 @@ export default async function Home() {
               Ver como é por dentro
             </Link>
           </div>
-          {price && (
-            <p className="text-muted-foreground text-sm">
-              {single ? "" : "A partir de "}
-              {price} · pagamento único · pronta em poucos minutos
-            </p>
-          )}
         </div>
         {/*
          * No computador a roda acompanha a altura da janela, para a abertura

@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/auth/form-parts";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import type { FormState } from "@/lib/auth/form-state";
+import { DEFAULT_PATH } from "@/lib/auth/redirect";
 
 /**
  * Aviso do cadastro quando o e-mail já tem conta: leva a pessoa a entrar ou a
@@ -26,7 +27,9 @@ export function ExistingAccountNotice({
   );
   const sent = Boolean(reset.message);
   const loginHref =
-    next !== "/conta" ? `/entrar?next=${encodeURIComponent(next)}` : "/entrar";
+    next !== DEFAULT_PATH
+      ? `/entrar?next=${encodeURIComponent(next)}`
+      : "/entrar";
 
   return (
     <Alert role="status">

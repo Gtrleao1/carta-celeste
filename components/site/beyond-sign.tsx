@@ -125,7 +125,7 @@ export function BeyondSign({ buyHref }: { buyHref: string }) {
         ))}
       </ul>
 
-      <p className="text-primary mx-auto mt-8 max-w-prose text-center text-balance">
+      <p className="text-primary mx-auto mt-8 max-w-prose text-center text-balance lg:mt-12 lg:text-2xl lg:leading-snug">
         Tudo em linguagem simples, com exemplos do dia a dia. Sem precisar
         entender de astrologia.
       </p>
