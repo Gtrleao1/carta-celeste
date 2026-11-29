@@ -38,7 +38,7 @@ function useNearScreen<T extends Element>() {
 
 /**
  * Formulário de compra da home, ao lado do preço: nome, nascimento, e-mail e
- * senha de uma vez. Cria a conta e guarda os dados de nascimento; o pagamento é
+ * senha (no computador, em dois passos). Cria a conta e guarda os dados de nascimento; o pagamento é
  * a etapa seguinte (`/comprar/<produto>?confirmar=1`). Quem já está logado vê só
  * o botão, que leva direto à compra com os perfis já salvos.
  */
@@ -59,9 +59,9 @@ export function HomeOrderForm({ slug }: Props) {
 
   return (
     // A altura reservada evita que o que vem depois "pule" quando o formulário aparece.
-    <div ref={ref} className="min-h-[720px] sm:min-h-[760px]">
+    <div ref={ref} className="min-h-[720px] sm:min-h-[760px] lg:min-h-[470px]">
       {near ? (
-        <OrderForm slug={slug} />
+        <OrderForm slug={slug} stepped />
       ) : (
         <p role="status" className="text-muted-foreground text-sm">
           Carregando o formulário…

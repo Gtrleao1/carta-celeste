@@ -89,6 +89,11 @@ export function BirthFields({
               <option key={tz} value={tz} />
             ))}
           </datalist>
+          {cityError && (
+            <p role="alert" className="text-destructive text-sm">
+              {cityError}
+            </p>
+          )}
           <button
             type="button"
             onClick={() => setManual(false)}

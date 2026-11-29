@@ -105,16 +105,19 @@ export default async function Home() {
       <section
         id="mapas"
         aria-labelledby="titulo-mapas"
-        className={`mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-14 ${DEFER}`}
+        // Com um mapa só, no computador a seção cabe em uma tela.
+        className={`mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-14 ${single ? "lg:scroll-mt-16 lg:py-3" : ""} ${DEFER}`}
       >
-        <h2 id="titulo-mapas" className="text-4xl font-semibold">
-          {single ? "Sua Carta Celeste completa" : "Escolha o seu mapa"}
-        </h2>
         {!single && (
-          <p className="text-muted-foreground mt-2 max-w-prose text-lg">
-            Cada mapa responde a uma pergunta diferente. Todos são calculados
-            para o dia, a hora e a cidade em que você nasceu.
-          </p>
+          <>
+            <h2 id="titulo-mapas" className="text-4xl font-semibold">
+              Escolha o seu mapa
+            </h2>
+            <p className="text-muted-foreground mt-2 max-w-prose text-lg">
+              Cada mapa responde a uma pergunta diferente. Todos são calculados
+              para o dia, a hora e a cidade em que você nasceu.
+            </p>
+          </>
         )}
         {single ? (
           <FeaturedProduct product={single} />
