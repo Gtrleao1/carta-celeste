@@ -22,8 +22,8 @@ function timeZoneOptions(): string[] {
 }
 
 /**
- * Campos dos dados de nascimento (data, hora, "não sei a hora" e cidade, com
- * busca ou manual). Usados na tela de compra (`BirthProfileForm`) e no
+ * Campos dos dados de nascimento (data, hora e cidade, com busca ou manual). A
+ * hora é obrigatória (decisão do dono). Usados na tela de compra (`BirthProfileForm`) e no
  * formulário da home. Os nomes dos campos são os que `birthProfileFromForm`
  * lê; o nome de quem nasceu fica por conta do formulário que usa este bloco.
  */
@@ -35,25 +35,13 @@ export function BirthFields({
   /** A data é a da própria pessoa que preenche (formulário da home e cadastro). */
   autofillBirthday?: boolean;
 }) {
-  const [timeUnknown, setTimeUnknown] = useState(false);
   const [manual, setManual] = useState(false);
   const cityError = state.fieldErrors?.city?.join(" ");
 
   return (
     <>
       <BirthDateField state={state} autofillBirthday={autofillBirthday} />
-      <BirthTimeField state={state} disabled={timeUnknown} />
-
-      <label className="flex items-center gap-3 text-base">
-        <input
-          type="checkbox"
-          name="time_unknown"
-          checked={timeUnknown}
-          onChange={(e) => setTimeUnknown(e.target.checked)}
-          className="size-5 shrink-0 accent-current"
-        />
-        Não sei a hora
-      </label>
+      <BirthTimeField state={state} />
 
       {manual ? (
         <fieldset className="border-border grid gap-4 rounded-lg border p-4">
@@ -111,13 +99,6 @@ export function BirthFields({
         </fieldset>
       ) : (
         <CityPicker error={cityError} onManual={() => setManual(true)} />
-      )}
-
-      {timeUnknown && (
-        <p className="border-border bg-muted rounded-lg border p-3 text-sm">
-          Sem a hora de nascimento, não calculamos o Ascendente, o Meio do Céu e
-          as casas, e o seu mapa astral será mais curto.
-        </p>
       )}
     </>
   );

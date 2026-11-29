@@ -78,7 +78,7 @@ export function FeaturedProduct({ product }: { product: Product }) {
             "Com a mandala interativa do seu mapa",
             "Pronto em poucos minutos, na sua área do cliente",
             "Para ler no celular e imprimir ou salvar em PDF",
-            "Pagamento seguro pelo Mercado Pago; não guardamos o seu cartão",
+            "Pagamento seguro pelo Mercado Pago",
           ].map((text) => (
             <li key={text} className="flex gap-2">
               <span aria-hidden="true" className="text-primary">

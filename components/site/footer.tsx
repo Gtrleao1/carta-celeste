@@ -20,12 +20,6 @@ export function SiteFooter({
             <Link href="/#mapas" className="hover:underline">
               Seu mapa
             </Link>
-            <Link href="/#como-funciona" className="hover:underline">
-              Como funciona
-            </Link>
-            <Link href="/#perguntas" className="hover:underline">
-              Perguntas
-            </Link>
             <Link href="/blog" className="hover:underline">
               Blog
             </Link>

@@ -16,9 +16,8 @@ type Item = { href: string; label: string; button?: boolean; section?: string };
 
 const BLOG: Item = { href: "/blog", label: "Blog", section: "/blog" };
 
-/** Visitante: o menu vende (como funciona e comprar). */
+/** Visitante: o menu vende. */
 const VISITOR: Item[] = [
-  { href: "/#como-funciona", label: "Como funciona" },
   { href: "/comprar", label: "Receber minha carta", button: true },
   BLOG,
 ];

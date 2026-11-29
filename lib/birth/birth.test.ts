@@ -111,7 +111,6 @@ describe("perfil de nascimento", () => {
   const valid = {
     name: "  Maria  ",
     birth_date: "1995-07-14",
-    time_unknown: false,
     birth_time: "15:30",
     city: { mode: "db" as const, city_id: "42" },
   };
@@ -122,22 +121,24 @@ describe("perfil de nascimento", () => {
     expect(r.city).toEqual({ mode: "db", city_id: 42 });
   });
 
-  it("hora desconhecida dispensa a hora", () => {
-    const r = birthProfileSchema.safeParse({
-      ...valid,
-      time_unknown: true,
-      birth_time: undefined,
-    });
-    expect(r.success).toBe(true);
+  it("exige uma hora válida", () => {
+    for (const birth_time of [undefined, "", "25:61"]) {
+      const r = birthProfileSchema.safeParse({ ...valid, birth_time });
+      expect(r.success).toBe(false);
+      expect(r.error?.issues[0].path).toEqual(["birth_time"]);
+    }
   });
 
-  it("sem hora e sem marcar 'não sei a hora', pede a hora", () => {
-    const r = birthProfileSchema.safeParse({ ...valid, birth_time: undefined });
+  it("não aceita pular a hora, mesmo que o pedido traga 'time_unknown'", () => {
+    const fd = new FormData();
+    fd.set("name", "Ana");
+    fd.set("birth_date", "1990-01-02");
+    fd.set("time_unknown", "on");
+    fd.set("city_mode", "db");
+    fd.set("city_id", "7");
+    const r = birthProfileSchema.safeParse(birthProfileFromForm(fd));
     expect(r.success).toBe(false);
     expect(r.error?.issues[0].path).toEqual(["birth_time"]);
-    expect(
-      birthProfileSchema.safeParse({ ...valid, birth_time: "25:61" }).success,
-    ).toBe(false);
   });
 
   it("recusa data inválida ou no futuro", () => {
@@ -192,13 +193,13 @@ describe("perfil de nascimento", () => {
     const fd = new FormData();
     fd.set("name", "Ana");
     fd.set("birth_date", "1990-01-02");
-    fd.set("time_unknown", "on");
+    fd.set("birth_time", "08:05");
     fd.set("city_mode", "db");
     fd.set("city_id", "7");
     const parsed = birthProfileSchema.parse(birthProfileFromForm(fd));
     expect(parsed).toMatchObject({
       name: "Ana",
-      time_unknown: true,
+      birth_time: "08:05",
       city: { mode: "db", city_id: 7 },
     });
   });

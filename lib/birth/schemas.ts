@@ -67,35 +67,23 @@ const city = z.discriminatedUnion("mode", [
   }),
 ]);
 
-export const birthProfileSchema = z
-  .object({
-    name: z
-      .string({ error: "Informe o nome." })
-      .trim()
-      .min(2, { error: "Informe o nome de quem nasceu." })
-      .max(80, { error: "O nome pode ter no máximo 80 caracteres." }),
-    birth_date: birthDateSchema,
-    time_unknown: z.boolean(),
-    birth_time: z.string().optional(),
-    city,
-  })
-  .superRefine((v, ctx) => {
-    if (!v.time_unknown) {
-      if (!v.birth_time) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["birth_time"],
-          message: 'Informe a hora de nascimento ou marque "Não sei a hora".',
-        });
-      } else if (!time.safeParse(v.birth_time).success) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["birth_time"],
-          message: "Informe uma hora válida.",
-        });
-      }
-    }
+/** A hora é obrigatória: o formulário não oferece "não sei a hora". */
+const birthTime = z
+  .string({ error: "Informe a hora de nascimento." })
+  .refine((v) => time.safeParse(v).success, {
+    error: "Informe uma hora válida.",
   });
+
+export const birthProfileSchema = z.object({
+  name: z
+    .string({ error: "Informe o nome." })
+    .trim()
+    .min(2, { error: "Informe o nome de quem nasceu." })
+    .max(80, { error: "O nome pode ter no máximo 80 caracteres." }),
+  birth_date: birthDateSchema,
+  birth_time: birthTime,
+  city,
+});
 
 export type BirthProfileInput = z.infer<typeof birthProfileSchema>;
 
@@ -106,7 +94,6 @@ export function birthProfileFromForm(formData: FormData) {
   return {
     name: get("name"),
     birth_date: get("birth_date"),
-    time_unknown: get("time_unknown") === "on",
     birth_time: get("birth_time") || undefined,
     city:
       mode === "manual"

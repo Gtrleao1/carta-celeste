@@ -140,11 +140,11 @@ Dez rotas públicas e de cliente, mais o painel admin, todas responsivas e pensa
 
 **Formulário de nascimento:**
 
-- Nome, data (seletor nativo), hora (seletor nativo) com a opção "Não sei a hora".
+- Nome, data (seletor nativo) e hora (seletor nativo), obrigatória. _Decisão do dono (2026-11-28): a opção "Não sei a hora" foi retirada de todos os formulários._
 - Cidade: campo com autocompletar que busca na tabela `cities` a partir de 2 letras, sem acentos e sem diferenciar maiúsculas; mostra "Cidade, UF" ou "Cidade, País".
 - Opção "Não encontrei minha cidade": latitude, longitude e fuso manuais.
 - Ao confirmar, mostrar um resumo legível: "14 de julho de 1995, 15h30 (UTC−3), Campinas, SP", para o cliente conferir.
-- Hora desconhecida: avisar antes do pagamento que ascendente e casas não serão calculados e que o relatório será mais curto.
+- Hora desconhecida (só em perfis salvos antes da decisão acima): avisar antes do pagamento que ascendente e casas não serão calculados e que o relatório será mais curto.
 
 **Confirmação 18+** (produtos com `age_restricted`): checkbox "Declaro ter 18 anos ou mais" e data de nascimento do comprador com idade calculada ≥ 18; gravar `age_confirmed_at` no pedido.
 

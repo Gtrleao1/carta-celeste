@@ -92,7 +92,8 @@ export function BeyondSign({ buyHref }: { buyHref: string }) {
     <section
       id="descobrir"
       aria-labelledby="titulo-descobrir"
-      className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-14"
+      // Embaixo o respiro é menor: a mandala vem logo em seguida.
+      className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pt-14 pb-6"
     >
       <p className="text-primary text-sm font-medium tracking-widest uppercase">
         Muito além do seu signo solar
@@ -124,11 +125,11 @@ export function BeyondSign({ buyHref }: { buyHref: string }) {
         ))}
       </ul>
 
-      <p className="text-muted-foreground mt-6 max-w-prose">
+      <p className="text-primary mx-auto mt-8 max-w-prose text-center text-balance">
         Tudo em linguagem simples, com exemplos do dia a dia. Sem precisar
         entender de astrologia.
       </p>
-      <div className="mt-6">
+      <div className="mt-6 flex justify-center">
         <Link
           href={buyHref}
           className={buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"}

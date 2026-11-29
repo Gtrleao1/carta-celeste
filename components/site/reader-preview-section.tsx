@@ -75,7 +75,7 @@ export function ReaderPreviewSection({ buyHref }: { buyHref: string }) {
     <section
       id="mandala"
       aria-labelledby="titulo-mandala"
-      className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-14"
+      className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 pt-6 pb-14"
     >
       <p className="text-primary text-sm font-medium tracking-widest uppercase">
         Dentro do seu mapa
@@ -107,7 +107,7 @@ export function ReaderPreviewSection({ buyHref }: { buyHref: string }) {
           />
         }
       />
-      <div className="mt-8">
+      <div className="mt-8 flex justify-center">
         <Link
           href={buyHref}
           className={buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"}

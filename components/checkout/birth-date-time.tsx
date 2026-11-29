@@ -144,15 +144,13 @@ export function BirthDateField({
 /**
  * Hora de nascimento em duas listas (hora e minuto). Ao escolher a hora, o
  * minuto vira "00" se ainda não foi escolhido. Envia `HH:mm` no campo oculto
- * `birth_time`; desabilitada (e sem enviar nada) quando a pessoa não sabe a hora.
+ * `birth_time`.
  */
 export function BirthTimeField({
   state,
-  disabled = false,
   name = "birth_time",
 }: {
   state: FormState;
-  disabled?: boolean;
   name?: string;
 }) {
   const [hour, setHour] = useState("");
@@ -166,7 +164,6 @@ export function BirthTimeField({
   return (
     <fieldset
       className="grid gap-1.5"
-      disabled={disabled}
       aria-describedby={[errors ? errorId : null, hintId]
         .filter(Boolean)
         .join(" ")}
@@ -174,7 +171,7 @@ export function BirthTimeField({
       <legend className="mb-1.5 text-sm leading-none font-medium">
         Hora de nascimento
       </legend>
-      <input type="hidden" name={name} value={value} disabled={disabled} />
+      <input type="hidden" name={name} value={value} />
       <div className="grid grid-cols-2 gap-2">
         <NativeSelect
           aria-label="Hora do nascimento"

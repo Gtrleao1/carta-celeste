@@ -57,7 +57,6 @@ describe("compra pela home", () => {
       name: "Maria da Silva",
       birth_date: "1990-05-17",
       birth_time: "14:30",
-      time_unknown: false,
       city: { mode: "db", city_id: 42 },
     });
   });
@@ -125,17 +124,11 @@ describe("compra pela home", () => {
     expect(deps.underRateLimit).not.toHaveBeenCalled();
   });
 
-  it("exige a hora ou o 'não sei a hora'", async () => {
+  it("exige a hora de nascimento", async () => {
     const r = await runStartPurchase(deps, form({ birth_time: null }));
     expect("state" in r && r.state.fieldErrors?.birth_time).toBeTruthy();
-    const ok = await runStartPurchase(
-      deps,
-      form({ birth_time: null, time_unknown: "on" }),
-    );
-    expect("state" in ok && ok.state.message).toBeTruthy();
-    expect(vi.mocked(deps.saveProfile).mock.calls[0][1]).toMatchObject({
-      time_unknown: true,
-    });
+    expect(deps.signUp).not.toHaveBeenCalled();
+    expect(deps.saveProfile).not.toHaveBeenCalled();
   });
 
   it("respeita o limite de tentativas", async () => {
