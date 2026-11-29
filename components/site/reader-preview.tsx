@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import { StripArrow } from "@/components/ui/strip-arrow";
 import { applyFocus } from "@/lib/reader/apply-focus";
 import type { Focus } from "@/lib/reader/focus";
 
@@ -25,7 +25,8 @@ const STEP_MS = 4200;
  * desenhados (as posições nunca mudam) e não chama servidor nem IA. Pausa fora
  * da tela e com a aba oculta; com "reduzir movimento" fica parada e a pessoa
  * escolhe o capítulo. No celular os capítulos ficam em uma faixa com uma seta
- * de cada lado, e o capítulo atual é trazido para o meio da faixa.
+ * de cada lado, e o capítulo atual é trazido para o meio da faixa; com o celular
+ * deitado, a mandala fica à esquerda e o texto à direita.
  */
 export function ReaderPreview({
   steps,
@@ -89,16 +90,18 @@ export function ReaderPreview({
   return (
     <div
       ref={rootRef}
-      className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[13rem_minmax(0,19rem)_minmax(0,1fr)] lg:items-start lg:gap-8"
+      className="deitado:grid-cols-[minmax(0,31%)_minmax(0,1fr)] deitado:items-start deitado:gap-x-5 deitado:gap-y-3 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[13rem_minmax(0,19rem)_minmax(0,1fr)] lg:items-start lg:gap-8"
     >
       {/* Capítulos */}
       <nav
         aria-label="Capítulos do mapa de exemplo"
-        className="flex min-w-0 items-center gap-1 lg:block"
+        className="deitado:col-span-2 flex min-w-0 items-center gap-1 lg:block"
       >
-        <Arrow label="Capítulo anterior" onClick={() => choose(index - 1)}>
-          <ChevronLeft aria-hidden="true" className="size-5" />
-        </Arrow>
+        <StripArrow
+          direction="left"
+          label="Capítulo anterior"
+          onClick={() => choose(index - 1)}
+        />
         <ol
           ref={stripRef}
           className="relative flex min-w-0 flex-1 [scrollbar-width:none] gap-2 overflow-x-auto p-1 lg:grid lg:gap-0.5 lg:overflow-visible lg:p-0 [&::-webkit-scrollbar]:hidden"
@@ -127,19 +130,24 @@ export function ReaderPreview({
             </li>
           ))}
         </ol>
-        <Arrow label="Próximo capítulo" onClick={() => choose(index + 1)}>
-          <ChevronRight aria-hidden="true" className="size-5" />
-        </Arrow>
+        <StripArrow
+          direction="right"
+          label="Próximo capítulo"
+          onClick={() => choose(index + 1)}
+        />
       </nav>
 
       {/* Mandala */}
       <div className="grid justify-items-center gap-2">
-        <div ref={wheelRef} className="w-full max-w-[19rem]">
+        <div
+          ref={wheelRef}
+          className="deitado:max-w-[min(100%,calc(100dvh-11rem))] w-full max-w-[19rem]"
+        >
           {wheel}
         </div>
         <p
           aria-live="polite"
-          className="text-muted-foreground min-h-12 text-center text-sm"
+          className="text-muted-foreground deitado:text-xs min-h-12 text-center text-sm"
         >
           <span className="text-foreground font-medium">Em foco: </span>
           {step.focus.label}
@@ -160,7 +168,7 @@ export function ReaderPreview({
             >
               {s.title}
             </h3>
-            <div className="relative max-h-[22rem] overflow-hidden text-lg leading-relaxed">
+            <div className="deitado:max-h-[calc(100dvh-10rem)] relative max-h-[22rem] overflow-hidden text-lg leading-relaxed">
               {s.body}
               <div
                 aria-hidden="true"
@@ -171,27 +179,5 @@ export function ReaderPreview({
         ))}
       </article>
     </div>
-  );
-}
-
-/** Seta em latão ao lado da faixa de capítulos (só no celular e tablet). */
-function Arrow({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className="border-primary text-primary hover:bg-card focus-visible:ring-ring/60 grid size-10 shrink-0 place-items-center rounded-full border outline-none focus-visible:ring-3 lg:hidden"
-    >
-      {children}
-    </button>
   );
 }

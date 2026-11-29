@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { deleteBirthProfile } from "@/app/conta/actions";
 import { DeleteAccountForm } from "@/components/conta/delete-account-form";
 import { ProfileForm } from "@/components/conta/profile-form";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,8 +18,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Minha conta" };
 
-export default async function ContaPage({ searchParams }: PageProps<"/conta">) {
-  const params = await searchParams;
+export default async function ContaPage() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -47,15 +45,6 @@ export default async function ContaPage({ searchParams }: PageProps<"/conta">) {
           {user.email}
         </p>
       </header>
-
-      {params.senha === "alterada" && (
-        <Alert>
-          <AlertDescription>
-            Senha alterada com sucesso. Use a nova senha na próxima vez que
-            entrar.
-          </AlertDescription>
-        </Alert>
-      )}
 
       <Card>
         <CardHeader>

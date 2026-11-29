@@ -255,7 +255,7 @@ export async function updatePassword(
     };
   }
 
-  redirect("/conta?senha=alterada");
+  redirect("/meus-mapas?senha=alterada");
 }
 
 export async function signOut() {

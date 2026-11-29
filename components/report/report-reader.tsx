@@ -2,6 +2,7 @@
 
 import { ZoomIn } from "lucide-react";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -11,8 +12,10 @@ import {
 
 import { WheelDialog } from "@/components/report/wheel-dialog";
 import { buttonVariants } from "@/components/ui/button";
+import { StripArrow } from "@/components/ui/strip-arrow";
 import { applyFocus } from "@/lib/reader/apply-focus";
 import { EMPTY_FOCUS, type Focus } from "@/lib/reader/focus";
+import { SIDEWAYS_QUERY } from "@/lib/reader/sideways";
 
 export type ReaderSub = {
   /** `id` do subtítulo no texto. */
@@ -34,10 +37,21 @@ export type ReaderPart = {
 /** Mesmo corte do `lg:` do Tailwind: daqui para cima são três colunas. */
 const DESKTOP = "(min-width: 1024px)";
 
-function subscribeDesktop(onChange: () => void) {
-  const query = window.matchMedia(DESKTOP);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
+/** Acompanha uma consulta de mídia; `onServer` é o valor antes de carregar. */
+function useMedia(query: string, onServer: boolean) {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const media = window.matchMedia(query);
+      media.addEventListener("change", onChange);
+      return () => media.removeEventListener("change", onChange);
+    },
+    [query],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => onServer,
+  );
 }
 
 const focusRing =
@@ -55,9 +69,11 @@ const partItem =
 /**
  * Leitor do mapa. No desktop: menu das partes, texto e a roda (fixos ao rolar);
  * cada parte abre e fecha os subtópicos no clique, e a roda acende o que está
- * sendo lido. No celular: o texto corrido, com o menu das partes no topo e a
- * roda inteira antes do texto. Tudo acontece no navegador, sobre dados já
- * carregados: nenhuma interação chama a IA nem o servidor.
+ * sendo lido. Com o celular deitado: o mesmo formato, com a roda à esquerda, o
+ * texto à direita e o menu das partes em faixa no alto. Em pé: o texto
+ * corrido, com o menu das partes no topo (uma seta de cada lado volta ou avança
+ * uma parte) e a roda inteira antes do texto. Tudo acontece no navegador, sobre
+ * dados já carregados: nenhuma interação chama a IA nem o servidor.
  */
 export function ReportReader({
   parts,
@@ -84,18 +100,17 @@ export function ReportReader({
   const [activeSub, setActiveSub] = useState<string | null>(null);
   const [visited, setVisited] = useState<Set<number>>(new Set([0]));
   const [zoomed, setZoomed] = useState(false);
-  const desktop = useSyncExternalStore(
-    subscribeDesktop,
-    () => window.matchMedia(DESKTOP).matches,
-    () => true,
-  );
+  const desktop = useMedia(DESKTOP, true);
+  const sideways = useMedia(SIDEWAYS_QUERY, false);
+  /** Uma parte por vez, com a roda ao lado: computador e celular deitado. */
+  const split = desktop || sideways;
   const wheelRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLOListElement>(null);
   const current = parts[active];
   const sub = current.subs.find((s) => s.id === activeSub) ?? null;
   // Foco: o do subtópico em leitura; sem subtópico, o da parte inteira. No
-  // celular a roda fica antes do texto e aparece sempre inteira.
-  const focus = desktop ? (sub?.focus ?? focusByKey[current.key]) : EMPTY_FOCUS;
+  // celular em pé a roda fica antes do texto e aparece sempre inteira.
+  const focus = split ? (sub?.focus ?? focusByKey[current.key]) : EMPTY_FOCUS;
 
   // Endereço com #parte-<chave> (ou o de um subtópico) abre direto no lugar.
   useEffect(() => {
@@ -135,15 +150,65 @@ export function ReportReader({
         const hit = entries.filter((e) => e.isIntersecting).at(-1);
         if (hit) setActiveSub(hit.target.id);
       },
-      { rootMargin: "-120px 0px -65% 0px" },
+      // Deitado, a tela é baixa: a faixa de leitura começa mais perto do topo.
+      { rootMargin: sideways ? "-60px 0px -55% 0px" : "-120px 0px -65% 0px" },
     );
     headings.forEach((h) => io.observe(h));
     return () => io.disconnect();
-  }, [current]);
+  }, [current, sideways]);
+
+  // Girar o celular muda o formato da página: volta ao trecho que era lido.
+  const reading = useRef({ active, activeSub });
+  useEffect(() => {
+    reading.current = { active, activeSub };
+  }, [active, activeSub]);
+  useEffect(() => {
+    const text = document.getElementById("leitor-texto");
+    if (!text) return;
+    const media = window.matchMedia(SIDEWAYS_QUERY);
+    let sidewaysNow = media.matches;
+    /** A pessoa estava no meio do texto (nem no topo, nem nas tabelas)? */
+    let inText = false;
+    const onScroll = () => {
+      // Durante o giro o navegador mexe na rolagem: isso não é leitura.
+      if (media.matches !== sidewaysNow) return;
+      const box = text.getBoundingClientRect();
+      inText =
+        window.scrollY > 80 &&
+        box.top < window.innerHeight / 2 &&
+        box.bottom > window.innerHeight / 2;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    let wait = 0;
+    const onTurn = () => {
+      sidewaysNow = media.matches;
+      if (!inText) return;
+      const { active: i, activeSub: subId } = reading.current;
+      const part = parts[i];
+      const kept = part.subs.some((s) => s.id === subId) ? subId : null;
+      // Pequena espera: o formato novo precisa estar desenhado. (Um quadro de
+      // animação não serve: o navegador o segura quando a tela não é pintada.)
+      window.clearTimeout(wait);
+      wait = window.setTimeout(() => {
+        setActive(i);
+        setActiveSub(kept);
+        document
+          .getElementById(kept ?? `parte-${part.key}`)
+          ?.scrollIntoView({ behavior: "instant", block: "start" });
+      }, 150);
+    };
+    media.addEventListener("change", onTurn);
+    return () => {
+      window.clearTimeout(wait);
+      media.removeEventListener("change", onTurn);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [parts]);
 
   // Celular (texto corrido): a rolagem marca no menu a parte que está sendo lida.
   useEffect(() => {
-    if (desktop) return;
+    if (split) return;
     const sections = parts
       .map((p) => document.getElementById(`parte-${p.key}`))
       .filter((el): el is HTMLElement => el !== null);
@@ -160,7 +225,7 @@ export function ReportReader({
     );
     sections.forEach((s) => io.observe(s));
     return () => io.disconnect();
-  }, [desktop, parts]);
+  }, [split, parts]);
 
   // Celular: o item ativo do menu fica à vista na faixa (sem rolar a página).
   useEffect(() => {
@@ -172,16 +237,21 @@ export function ReportReader({
     list.scrollTo({ left: item.offsetLeft - 16 });
   }, [active, desktop]);
 
-  function goPart(i: number) {
+  /**
+   * As setas do celular pulam direto (`instant`): uma parte tem milhares de
+   * pixels, e na rolagem animada um segundo toque contava a partir do meio do
+   * caminho.
+   */
+  function goPart(i: number, behavior: ScrollBehavior = "smooth") {
     if (i < 0 || i >= parts.length) return;
     setActive(i);
     setActiveSub(null);
     setVisited((v) => new Set(v).add(i));
     history.replaceState(null, "", `#parte-${parts[i].key}`);
-    // Desktop: o texto troca no lugar. Celular: vai até a parte no texto corrido.
+    // Lado a lado: o texto troca no lugar. Em pé: vai até a parte no texto corrido.
     document
-      .getElementById(desktop ? "leitor-texto" : `parte-${parts[i].key}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      .getElementById(split ? "leitor-texto" : `parte-${parts[i].key}`)
+      ?.scrollIntoView({ behavior, block: "start" });
   }
 
   /** Clique no menu: abre a parte; clicando de novo nela, contrai ou expande. */
@@ -216,16 +286,25 @@ export function ReportReader({
     // `flex` no celular: só assim o menu fica preso no topo ao rolar o texto.
     // No papel (Ctrl+P) vira bloco comum: grade e flex quebrados entre páginas
     // faziam o texto sair por cima das tabelas.
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)_18rem] xl:grid-cols-[13rem_minmax(0,1fr)_22rem] xl:gap-8 print:block">
+    <div
+      data-leitor
+      className="deitado:grid deitado:grid-cols-[minmax(0,31%)_minmax(0,1fr)] deitado:gap-x-5 deitado:gap-y-3 flex flex-col gap-6 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)_18rem] xl:grid-cols-[13rem_minmax(0,1fr)_22rem] xl:gap-8 print:block"
+    >
       {/* Partes e subtópicos; no desktop, as ações ficam logo abaixo. */}
-      <div className="no-print bg-background border-border/60 sticky top-16 z-20 min-w-0 border-b py-2 lg:top-20 lg:flex lg:max-h-[calc(100dvh-5.5rem)] lg:flex-col lg:gap-3 lg:self-start lg:border-0 lg:bg-transparent lg:py-0">
+      <div className="no-print bg-background border-border/60 deitado:top-0 deitado:col-span-2 deitado:py-1 sticky top-16 z-20 min-w-0 border-b py-2 lg:top-20 lg:flex lg:max-h-[calc(100dvh-5.5rem)] lg:flex-col lg:gap-3 lg:self-start lg:border-0 lg:bg-transparent lg:py-0">
         <nav
           aria-label="Partes do mapa"
-          className="min-w-0 lg:min-h-0 lg:overflow-y-auto"
+          className="flex min-w-0 items-center gap-1 lg:block lg:min-h-0 lg:overflow-y-auto"
         >
+          <StripArrow
+            direction="left"
+            label="Parte anterior"
+            onClick={() => goPart(active - 1, "instant")}
+            disabled={active === 0}
+          />
           <ol
             ref={listRef}
-            className="relative flex [scrollbar-width:none] gap-2 overflow-x-auto lg:grid lg:gap-px lg:overflow-visible"
+            className="relative flex min-w-0 flex-1 [scrollbar-width:none] gap-2 overflow-x-auto p-1 lg:grid lg:gap-px lg:overflow-visible lg:p-0 [&::-webkit-scrollbar]:hidden"
           >
             {parts.map((p, i) => {
               const expanded = i === active && open && p.subs.length > 0;
@@ -329,12 +408,26 @@ export function ReportReader({
               </a>
             </li>
           </ol>
+          {/* Depois da última parte, a seta leva às tabelas, como o menu. */}
+          <StripArrow
+            direction="right"
+            label={
+              active === parts.length - 1
+                ? "Ir para as tabelas do mapa"
+                : "Próxima parte"
+            }
+            onClick={() =>
+              active === parts.length - 1
+                ? goTables()
+                : goPart(active + 1, "instant")
+            }
+          />
         </nav>
         {actions && <div className="hidden shrink-0 lg:block">{actions}</div>}
       </div>
 
       {/* Roda: no desktop, fixa à direita; no celular, inteira antes do texto. */}
-      <div className="grid justify-items-center gap-2 lg:sticky lg:top-20 lg:order-3 lg:self-start print:static">
+      <div className="deitado:sticky deitado:top-16 deitado:gap-1 deitado:self-start grid justify-items-center gap-2 lg:sticky lg:top-20 lg:order-3 lg:self-start print:static">
         {/*
          * Tocar na mandala amplia. É um atalho para mouse e toque; pelo
          * teclado, o botão logo abaixo faz o mesmo.
@@ -342,7 +435,8 @@ export function ReportReader({
         <div
           ref={wheelRef}
           onClick={() => setZoomed(true)}
-          className="w-full max-w-[20rem] cursor-zoom-in lg:max-w-none print:cursor-auto"
+          // Deitado, a roda cabe na altura que sobra sob o menu.
+          className="deitado:max-w-[min(100%,calc(100dvh-10rem))] w-full max-w-[20rem] cursor-zoom-in lg:max-w-none print:cursor-auto"
         >
           {wheel}
         </div>
@@ -353,25 +447,28 @@ export function ReportReader({
           className={buttonVariants({
             variant: "outline",
             size: "lg",
-            className: "no-print h-11 gap-2 lg:h-9",
+            className: "no-print deitado:h-9 deitado:text-xs h-11 gap-2 lg:h-9",
           })}
         >
           <ZoomIn aria-hidden="true" />
-          Ampliar mandala e ver tabelas
+          <span>
+            Ampliar mandala
+            <span className="deitado:sr-only"> e ver tabelas</span>
+          </span>
         </button>
         <p
           aria-live="polite"
-          className="text-muted-foreground no-print hidden text-center text-sm lg:block"
+          className="text-muted-foreground no-print deitado:line-clamp-2 deitado:text-xs hidden text-center text-sm lg:block"
         >
           <span className="text-foreground font-medium">Em foco: </span>
           {focus?.label ?? "Mapa inteiro"}
         </p>
       </div>
 
-      {/* Texto: corrido no celular; uma parte por vez no desktop. */}
+      {/* Texto: corrido com o celular em pé; uma parte por vez lado a lado. */}
       <article
         id="leitor-texto"
-        className="grid min-w-0 scroll-mt-20 gap-12 lg:order-2 lg:block print:block"
+        className="deitado:block deitado:scroll-mt-16 grid min-w-0 scroll-mt-20 gap-12 lg:order-2 lg:block print:block"
       >
         {parts.map((p, i) => (
           <section
@@ -379,23 +476,25 @@ export function ReportReader({
             id={`parte-${p.key}`}
             aria-labelledby={`titulo-${p.key}`}
             className={
-              "grid scroll-mt-32 content-start gap-4 lg:scroll-mt-24 " +
-              (i === active ? "" : "lg:hidden print:grid!") +
+              "deitado:scroll-mt-14 deitado:gap-3 grid scroll-mt-32 content-start gap-4 lg:scroll-mt-24 " +
+              (i === active ? "" : "deitado:hidden lg:hidden print:grid!") +
               " print:break-before-page"
             }
           >
             {/* Título da parte: o maior nível, com filete de latão embaixo. */}
             <h2
               id={`titulo-${p.key}`}
-              className="font-heading after:bg-primary mb-2 text-4xl leading-tight font-semibold text-balance after:mt-3 after:block after:h-px after:w-16 lg:text-[2.75rem]"
+              className="font-heading after:bg-primary deitado:mb-0 deitado:text-3xl mb-2 text-4xl leading-tight font-semibold text-balance after:mt-3 after:block after:h-px after:w-16 lg:text-[2.75rem]"
             >
               {p.title}
             </h2>
-            <div className="text-lg leading-relaxed">{p.body}</div>
+            <div className="deitado:[&_h3]:scroll-mt-14 text-lg leading-relaxed">
+              {p.body}
+            </div>
           </section>
         ))}
 
-        <div className="no-print border-border mt-8 hidden items-center justify-between gap-3 border-t pt-4 lg:flex">
+        <div className="no-print border-border deitado:flex mt-8 hidden items-center justify-between gap-3 border-t pt-4 lg:flex">
           <button
             type="button"
             onClick={() => {

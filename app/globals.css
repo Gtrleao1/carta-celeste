@@ -3,6 +3,12 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Celular deitado (a mesma consulta está em `lib/reader/sideways.ts`). */
+@custom-variant deitado {
+  @media screen and (orientation: landscape) and (width < 64rem) and (height < 40rem) {
+    @slot;
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -176,6 +182,16 @@
 @media (prefers-reduced-motion: reduce) {
   .wheel-focus .wheel-item {
     transition: none;
+  }
+}
+
+/*
+ * Leitor com o celular deitado: o cabeçalho do site rola junto com a página,
+ * para a tela baixa ficar para o menu das partes, a mandala e o texto.
+ */
+body:has([data-leitor]) .site-header {
+  @variant deitado {
+    position: relative;
   }
 }
 

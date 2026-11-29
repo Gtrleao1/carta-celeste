@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { MapList, type MapOrder } from "@/components/conta/map-list";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { getActiveProducts } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function MeusMapasPage() {
+export default async function MeusMapasPage({
+  searchParams,
+}: PageProps<"/meus-mapas">) {
+  const params = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -44,6 +48,16 @@ export default async function MeusMapasPage() {
           Cada mapa fica guardado aqui para você ler quando quiser.
         </p>
       </header>
+
+      {/* Chegada de quem acabou de criar uma senha nova. */}
+      {params.senha === "alterada" && (
+        <Alert>
+          <AlertDescription>
+            Senha alterada com sucesso. Use a nova senha na próxima vez que
+            entrar.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {orders.length === 0 ? (
         <div className="border-border grid gap-4 rounded-xl border p-6">
