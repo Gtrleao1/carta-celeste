@@ -28,6 +28,16 @@ describe("roda do mapa — caso Referência 1", () => {
     expect(html.match(/data-planet="/g)).toHaveLength(11);
   });
 
+  it("cada planeta mostra o nome ao passar o mouse", () => {
+    for (const planet of sampleChart.planets) {
+      expect(html).toMatch(
+        new RegExp(
+          `data-planet="${planet.id}"[^>]*><title>${planet.name}</title>`,
+        ),
+      );
+    }
+  });
+
   it("não sobrepõe planetas: no mínimo 9° entre vizinhos", () => {
     const angles = shownAngles(html).sort((a, b) => a - b);
     expect(angles).toHaveLength(11);

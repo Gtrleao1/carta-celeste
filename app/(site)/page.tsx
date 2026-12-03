@@ -31,7 +31,6 @@ export default async function Home() {
   // Um único mapa à venda: a home vende só ele (vitrine em destaque).
   const single = products.length === 1 ? products[0] : null;
   const price = lowestPrice !== null ? formatBRL(lowestPrice) : null;
-  const buyHref = single ? `/comprar/${single.slug}` : "#mapas";
 
   return (
     <>
@@ -178,7 +177,7 @@ export default async function Home() {
         </p>
         <div className="mt-8">
           <Link
-            href={buyHref}
+            href="#mapas"
             className={buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"}
           >
             {CTA}

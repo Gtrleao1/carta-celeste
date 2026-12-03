@@ -54,7 +54,13 @@ export function MainNav() {
     setOpen(false);
   }, [pathname]);
 
-  const items = logged ? CUSTOMER : VISITOR;
+  // Na home, o botão do visitante leva ao formulário da própria página, sem
+  // passar pela tela de entrar.
+  const items = logged
+    ? CUSTOMER
+    : VISITOR.map((item) =>
+        item.button && pathname === "/" ? { ...item, href: "/#mapas" } : item,
+      );
   const isCurrent = (item: Item) =>
     !!item.section &&
     (pathname === item.section || pathname.startsWith(`${item.section}/`));

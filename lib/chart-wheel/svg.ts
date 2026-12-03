@@ -333,6 +333,9 @@ export function renderChartWheelSvg(
     const to = polar(C, C, R_GLYPH + 14, shown);
     out.push(
       `<g class="wheel-item" data-planet="${planet.id}" data-angle="${f(shown)}">`,
+      // Nome ao passar o mouse; o círculo invisível aumenta a área do símbolo.
+      `<title>${esc(planet.name)}</title>`,
+      `<circle cx="${f(glyph.x)}" cy="${f(glyph.y)}" r="15" fill="transparent"/>`,
       `<line x1="${f(from.x)}" y1="${f(from.y)}" x2="${f(to.x)}" y2="${f(to.y)}" class="stroke-primary/60" stroke-width="0.8"/>`,
       text(
         glyph.x,
