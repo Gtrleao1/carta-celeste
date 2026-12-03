@@ -21,8 +21,10 @@ export default function PrivacidadePage() {
       <h2>1. Quem é o responsável pelos dados</h2>
       <p>
         O controlador dos dados é {orPending(SITE.legalName)}, CNPJ{" "}
-        {orPending(SITE.cnpj)}. Para qualquer assunto sobre privacidade, fale
-        com o nosso canal de contato: {orPending(SITE.contactEmail)}.
+        {orPending(SITE.cnpj)}, com sede em {orPending(SITE.address)},
+        responsável pelo produto {SITE.name}. Para qualquer assunto sobre
+        privacidade, fale com o nosso canal de contato:{" "}
+        {orPending(SITE.contactEmail)}.
       </p>
 
       <h2>2. Quais dados coletamos</h2>

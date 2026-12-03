@@ -44,10 +44,19 @@ export function SiteFooter({
           </p>
         )}
         <p className="text-muted-foreground max-w-3xl">{DISCLAIMER}</p>
-        <p className="text-muted-foreground">
-          © {new Date().getFullYear()} {SITE.name}. Todos os direitos
-          reservados.
-        </p>
+        <div className="text-muted-foreground grid gap-1">
+          <p>
+            © {new Date().getFullYear()} {SITE.name}. Todos os direitos
+            reservados.
+          </p>
+          {/* Identificação do fornecedor, exigida no comércio eletrônico. */}
+          {SITE.legalName && SITE.cnpj && (
+            <p>
+              Um produto de {SITE.legalName}, CNPJ {SITE.cnpj}.
+              {SITE.address && ` ${SITE.address}.`}
+            </p>
+          )}
+        </div>
       </div>
     </footer>
   );

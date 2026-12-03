@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { OrderForm } from "@/components/site/order-form";
+import { TrackingRoot } from "@/components/tracking/tracking-root";
 import {
   Card,
   CardContent,
@@ -35,32 +36,38 @@ export default async function CadastroPage({
   // de nascimento de uma vez. Sem produto, só a conta.
   if (product) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">Peça o seu mapa</CardTitle>
-          <CardDescription>
-            Crie a sua conta e informe os dados de nascimento de uma vez. Leva
-            menos de um minuto; você confere tudo e paga na etapa seguinte.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <OrderForm slug={product.slug} />
-        </CardContent>
-      </Card>
+      <>
+        <TrackingRoot />
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-xl">Peça o seu mapa</CardTitle>
+            <CardDescription>
+              Crie a sua conta e informe os dados de nascimento de uma vez. Leva
+              menos de um minuto; você confere tudo e paga na etapa seguinte.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <OrderForm slug={product.slug} />
+          </CardContent>
+        </Card>
+      </>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-xl">Criar conta</CardTitle>
-        <CardDescription>
-          Leva menos de um minuto. Seus mapas ficam guardados na sua conta.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <SignUpForm next={next} />
-      </CardContent>
-    </Card>
+    <>
+      <TrackingRoot />
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl">Criar conta</CardTitle>
+          <CardDescription>
+            Leva menos de um minuto. Seus mapas ficam guardados na sua conta.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SignUpForm next={next} />
+        </CardContent>
+      </Card>
+    </>
   );
 }

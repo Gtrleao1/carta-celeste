@@ -8,13 +8,17 @@ export const SITE = {
   name: "Minha Carta Celeste",
   description:
     "Seu mapa astral personalizado, calculado com precisão astronômica para o dia, a hora e a cidade em que você nasceu. Pronto em minutos na sua área do cliente.",
-  /** Razão social do responsável pelo site. */
-  legalName: null as string | null,
+  /** Razão social do responsável pelo site, como no cadastro do CNPJ. */
+  legalName: "GT MARKETING DIGITAL E GESTAO DE MIDIA LTDA" as string | null,
   /** CNPJ do responsável. */
-  cnpj: null as string | null,
+  cnpj: "31.003.935/0001-55" as string | null,
+  /** Endereço da sede (o comércio eletrônico precisa exibi-lo). */
+  address:
+    "Rua Comendador Torlogo Dauntre, 74, sala 1207, Cambuí, Campinas/SP, CEP 13025-270" as
+      string | null,
   /** E-mail para contato e para exercer direitos da LGPD. */
   contactEmail: "contato@minhacartaceleste.com.br" as string | null,
-  legalUpdatedAt: "17 de novembro de 2026",
+  legalUpdatedAt: "3 de dezembro de 2026",
 };
 
 /**

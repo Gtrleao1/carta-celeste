@@ -21,13 +21,20 @@ import {
 const useConsent = (): Consent =>
   useSyncExternalStore(subscribeConsent, readConsent, () => null);
 
-/** Trecho que cria `fbq` e carrega o Pixel da Meta (padrão oficial). */
+/**
+ * Trecho que cria `fbq` e carrega o Pixel da Meta (padrão oficial), com duas
+ * travas: `autoConfig` desligado (o Pixel não coleta sozinho botões e campos
+ * das telas, que têm dados pessoais) e `disablePushState` (a visualização de
+ * cada rota é enviada aqui; o automático contaria em dobro).
+ */
 const pixelScript = (id: string) => `
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
 n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq.disablePushState=true;
+fbq('set','autoConfig',false,${JSON.stringify(id)});
 fbq('init',${JSON.stringify(id)});`;
 
 /** Trecho que cria `gtag` já com o consentimento dado (Consent Mode v2). */

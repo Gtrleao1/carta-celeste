@@ -20,8 +20,9 @@ export default function TermosPage() {
 
       <h2>1. Quem somos</h2>
       <p>
-        O site {SITE.name} é operado por {orPending(SITE.legalName)}, inscrito
-        no CNPJ {orPending(SITE.cnpj)}. Contato: {orPending(SITE.contactEmail)}.
+        {SITE.name} é um produto de {orPending(SITE.legalName)}, inscrita no
+        CNPJ {orPending(SITE.cnpj)}, com sede em {orPending(SITE.address)}, que
+        opera este site. Contato: {orPending(SITE.contactEmail)}.
       </p>
 
       <h2>2. O que oferecemos</h2>

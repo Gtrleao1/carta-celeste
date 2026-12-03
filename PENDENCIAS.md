@@ -101,7 +101,7 @@ ser resolvido antes de vender de verdade**. Ao concluir um item, apague-o daqui.
 ## Jurídico e conteúdo
 
 - [ ] **Termos de Uso e Política de Privacidade** são texto-base: revisão
-      jurídica e preencher `lib/site-config.ts` (razão social, CNPJ, e-mail).
+      jurídica. Os dados da empresa já estão em `lib/site-config.ts`.
 - [ ] **Política de reembolso:** o texto atual cita o arrependimento de 7 dias
       do CDC. Confirmar que é a política desejada.
 - [ ] **Depoimentos reais**: a seção da home está oculta. Para exibir, preencher
