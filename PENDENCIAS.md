@@ -143,8 +143,9 @@ ser resolvido antes de vender de verdade**. Ao concluir um item, apague-o daqui.
       comercial) antes de vender de verdade.
 - [ ] **Limites da Anthropic:** conferir o nível da conta para o volume esperado
       (3 chamadas em paralelo por pedido; o job já refaz falhas de limite).
-- [ ] **Alerta de pedido que falhou** para o e-mail do admin (hoje só aparece no
-      painel).
+- [ ] **Alerta de pedido pago que nunca começou:** o aviso por e-mail cobre
+      falha, falta de saldo e erro do gerador, mas não o pedido cujo job nem foi
+      chamado (o painel lista os parados há mais de 10 min).
 
 ## Qualidade
 

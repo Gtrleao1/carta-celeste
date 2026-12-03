@@ -120,6 +120,7 @@ Next.js (App Router) + TypeScript estrito, Tailwind CSS 4 + shadcn/ui, Supabase 
 - Privacidade: `chart-summary.ts` só tem posições calculadas (sem nome, e-mail, data, hora, local ou coordenadas); há teste que garante isso.
 - Modelo (`claude-sonnet-5-5`): sem `temperature`/`top_p`/prefill; `thinking: {type: "between_tools"}` (`disabled` dá 400); beta `server-side-fallback-2026-07-01` com `fallbacks: "default"`. Medido em 2026-10-08: relatório de 10 seções em ~60 s, ~6.400 palavras, ~US$ 0,20.
 - `npm run try:report -- <orderId> [saida.md]` gera um relatório de verdade num pedido de teste (gasta créditos e **reinicia** o relatório do pedido; não envia e-mails).
+- **Aviso ao responsável** (`lib/reports/alert.ts`, `Notifier.problem`): e-mail quando o pedido vira `failed`, quando a geração pausa (sem saldo ou chave recusada) e quando o job quebra; vai para `ALERT_EMAIL` (sem ela, `SITE.contactEmail`), no máximo um igual por hora, sem dados do cliente.
 - E-mail: `RESEND_FROM_EMAIL` (domínio verificado). Sem `RESEND_API_KEY` o envio é pulado com aviso, nunca derruba a geração.
 
 ## Copy da landing page

@@ -3,11 +3,23 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { sendEmail } from "@/lib/email/send";
-import { paymentConfirmedEmail, reportReadyEmail } from "@/lib/email/templates";
+import {
+  adminAlertEmail,
+  paymentConfirmedEmail,
+  reportReadyEmail,
+} from "@/lib/email/templates";
+import { withinRateLimit } from "@/lib/rate-limit";
+import { SITE } from "@/lib/site-config";
+
+import { alertKey, describeProblem } from "./alert";
 
 import type { Notifier, OrderRow } from "./generate";
 
-/** E-mails do pedido: "pagamento confirmado" e "seu mapa está pronto". */
+/**
+ * E-mails do pedido: "pagamento confirmado" e "seu mapa está pronto" para o
+ * cliente; aviso de problema para o responsável (`ALERT_EMAIL`, ou o contato do
+ * site).
+ */
 export function createNotifier(
   admin: SupabaseClient,
   siteUrl: string,
@@ -32,6 +44,25 @@ export function createNotifier(
   }
 
   return {
+    async problem(orderId, problem) {
+      const to = process.env.ALERT_EMAIL?.trim() || SITE.contactEmail;
+      if (!to) return;
+      // No máximo um aviso igual por hora: a retomada automática repete o erro.
+      if (
+        !(await withinRateLimit(admin, alertKey(orderId, problem), 1, 3600))
+      ) {
+        return;
+      }
+      await sendEmail(
+        to,
+        adminAlertEmail({
+          orderId,
+          adminUrl: `${siteUrl}/admin/pedidos/${orderId}`,
+          ...describeProblem(problem),
+        }),
+      );
+    },
+
     async paymentConfirmed(order) {
       const r = await recipient(order);
       if (!r) return;

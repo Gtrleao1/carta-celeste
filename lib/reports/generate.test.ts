@@ -168,6 +168,44 @@ const okWriter = (): SectionWriter & {
 const FAST: Partial<GenerationOptions> = { softBudgetMs: 25_000 };
 
 describe("runGeneration", () => {
+  it("avisa o responsável quando o mapa falha ou a IA está sem saldo", async () => {
+    const run = async (writer: SectionWriter) => {
+      const clock = { t: 0 };
+      const db = memoryStore({ config: sectionsConfig(1), clock });
+      const problem = vi.fn(async () => {});
+      for (let i = 0; i < 3; i++) {
+        await runGeneration(ORDER_ID, {
+          store: db.store,
+          writer,
+          notify: { ...notifier().notify, problem },
+          now: () => clock.t,
+        });
+        if (db.order.status !== "generating") break;
+      }
+      return problem;
+    };
+    const failing = (kind: ConstructorParameters<typeof WriteError>[0]) => ({
+      write: async () => {
+        throw new WriteError(kind);
+      },
+    });
+
+    const failed = await run(failing("texto_cortado"));
+    expect(failed).toHaveBeenCalledTimes(1);
+    expect(failed).toHaveBeenCalledWith(ORDER_ID, {
+      kind: "failed",
+      reason: "secao_s1_falhou_texto_cortado",
+    });
+
+    const paused = await run(failing("sem_credito"));
+    expect(paused).toHaveBeenCalledWith(ORDER_ID, {
+      kind: "paused",
+      reason: "sem_credito",
+    });
+
+    expect(await run(okWriter())).not.toHaveBeenCalled();
+  });
+
   it("gera todas as seções, calcula o mapa, soma tokens e marca como pronto uma única vez", async () => {
     const clock = { t: 0 };
     const db = memoryStore({ config: sectionsConfig(10), clock });

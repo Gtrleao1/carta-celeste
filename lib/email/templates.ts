@@ -15,6 +15,7 @@ function layout(
   title: string,
   bodyHtml: string,
   button?: { label: string; url: string },
+  footer = `Conteúdo para autoconhecimento e entretenimento.<br />Você recebeu este e-mail por causa de um pedido feito na ${SITE.name}.`,
 ) {
   return `<!doctype html>
 <html lang="pt-BR">
@@ -33,7 +34,7 @@ function layout(
             }
           </td></tr>
           <tr><td style="padding:16px 28px 24px;font-size:12px;color:#585c7e;border-top:1px solid #e0e3f0;">
-            Conteúdo para autoconhecimento e entretenimento.<br />Você recebeu este e-mail por causa de um pedido feito na ${SITE.name}.
+            ${footer}
           </td></tr>
         </table>
       </td></tr>
@@ -83,5 +84,28 @@ export function reportReadyEmail(args: {
       { label: "Ver o meu mapa", url: args.reportUrl },
     ),
     text: `${hello}\n\nO seu ${args.productName} já está disponível na sua área do cliente.\n\nVer o meu mapa: ${args.reportUrl}\n`,
+  };
+}
+
+/** Para o responsável pelo site, não para o cliente. Sem dados do cliente. */
+export function adminAlertEmail(args: {
+  orderId: string;
+  adminUrl: string;
+  title: string;
+  detail: string;
+  action: string;
+}): EmailMessage {
+  const short = args.orderId.slice(0, 8);
+  return {
+    subject: `[Alerta] ${args.title} (pedido ${short})`,
+    html: layout(
+      args.title,
+      p(`Pedido <strong>${esc(short)}</strong>.`) +
+        p(esc(args.detail)) +
+        p(esc(args.action)),
+      { label: "Abrir o pedido", url: args.adminUrl },
+      `Aviso automático para o responsável pela ${SITE.name}.`,
+    ),
+    text: `${args.title}\n\nPedido ${short}.\n${args.detail}\n${args.action}\n\nAbrir o pedido: ${args.adminUrl}\n`,
   };
 }

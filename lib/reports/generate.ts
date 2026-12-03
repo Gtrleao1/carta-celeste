@@ -6,6 +6,7 @@ import {
   removeAspectProblems,
   resolveInstructions,
 } from "./aspect-guard";
+import type { OrderProblem } from "./alert";
 import { summarizeChart } from "./chart-summary";
 import {
   MIN_WORDS,
@@ -85,6 +86,8 @@ export interface ReportStore {
 export interface Notifier {
   paymentConfirmed(order: OrderRow): Promise<void>;
   reportReady(order: OrderRow): Promise<void>;
+  /** Avisa o responsável de que um mapa pago não saiu. */
+  problem?(orderId: string, problem: OrderProblem): Promise<void>;
 }
 
 export type GenerationOptions = {
@@ -158,6 +161,10 @@ export async function runGeneration(
   const log = deps.log ?? (() => {});
   const { store, writer } = deps;
   const t0 = now();
+  // Um aviso que falha nunca muda o resultado da geração.
+  const alert = async (problem: OrderProblem) => {
+    await deps.notify.problem?.(orderId, problem).catch(noop);
+  };
 
   const order = await store.getOrder(orderId);
   if (!order)
@@ -186,6 +193,7 @@ export async function runGeneration(
   const product = await store.getProduct(order.product_id);
   if (!product || product.sections.length === 0) {
     await store.markFailed(orderId, null, "produto_sem_secoes");
+    await alert({ kind: "failed", reason: "produto_sem_secoes" });
     return { state: "failed", done: 0, total: 0, reason: "produto_sem_secoes" };
   }
 
@@ -213,6 +221,7 @@ export async function runGeneration(
           report.id,
           "perfil_de_nascimento_ausente",
         );
+        await alert({ kind: "failed", reason: "perfil_de_nascimento_ausente" });
         return {
           state: "failed",
           done: 0,
@@ -371,6 +380,7 @@ export async function runGeneration(
       console.error(
         `[relatório] pedido ${orderId} pausado: ${haltReason === "sem_credito" ? "sem saldo na conta da IA (recarregar créditos na Anthropic)" : "a chave da IA foi recusada (conferir ANTHROPIC_API_KEY)"}`,
       );
+      await alert({ kind: "paused", reason: haltReason });
       return {
         state: "paused",
         done,
@@ -385,6 +395,7 @@ export async function runGeneration(
     if (exhausted) {
       const message = `secao_${exhausted.key}_falhou_${exhausted.error ?? "desconhecido"}`;
       await store.markFailed(orderId, report.id, message);
+      await alert({ kind: "failed", reason: message });
       return { state: "failed", done, total: fresh.length, reason: message };
     }
 

@@ -52,11 +52,12 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient();
+  const notify = createNotifier(admin, await getSiteUrl());
   try {
     const result = await runGeneration(orderId, {
       store: createSupabaseStore(admin),
       writer,
-      notify: createNotifier(admin, await getSiteUrl()),
+      notify,
       // Sem dados pessoais: só ids e contagens.
       log: (message) => console.info(`[job] ${orderId.slice(0, 8)} ${message}`),
     });
@@ -72,6 +73,7 @@ export async function POST(request: Request) {
       `[job] ${orderId.slice(0, 8)} erro:`,
       e instanceof Error ? e.message : "desconhecido",
     );
+    await notify.problem?.(orderId, { kind: "crashed" }).catch(() => {});
     return json({ error: "Falha ao gerar o mapa astral." }, 500);
   }
 }
