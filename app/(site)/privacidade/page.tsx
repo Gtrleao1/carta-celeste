@@ -36,9 +36,9 @@ export default function PrivacidadePage() {
           restritos.
         </li>
         <li>
-          <strong>Dados de nascimento:</strong> nome, data, hora (se souber) e
-          cidade de nascimento, com latitude, longitude e fuso horário. São
-          necessários para calcular o mapa.
+          <strong>Dados de nascimento:</strong> nome, data, hora e cidade de
+          nascimento, com latitude, longitude e fuso horário. São necessários
+          para calcular o mapa.
         </li>
         <li>
           <strong>Pedidos e pagamento:</strong> produto, valor, status e

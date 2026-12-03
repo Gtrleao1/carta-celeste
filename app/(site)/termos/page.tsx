@@ -61,11 +61,11 @@ export default function TermosPage() {
 
       <h2>5. Dados de nascimento</h2>
       <p>
-        O resultado depende da exatidão dos dados informados. Confira o resumo
-        exibido antes do pagamento: erros de data, hora ou cidade geram um mapa
-        diferente do esperado. Se você não informar a hora de nascimento, o
-        Ascendente, o Meio do Céu e as casas não são calculados e o mapa astral
-        é mais curto.
+        Data, hora e cidade de nascimento são obrigatórias. O resultado depende
+        da exatidão desses dados: a hora, em especial, define o Ascendente, o
+        Meio do Céu e as casas, e vale conferi-la na certidão de nascimento.
+        Confira o resumo exibido antes do pagamento: erros de data, hora ou
+        cidade geram um mapa diferente do esperado.
       </p>
 
       <h2>6. Preços, pagamento e entrega</h2>
