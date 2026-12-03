@@ -70,10 +70,11 @@ contas não confirmadas e monitor de disponibilidade (UptimeRobot).
       capa, imagem no texto, prévia, publicar) e escrever os primeiros.
 - [ ] **Google Search Console:** cadastrar o site e o sitemap (já há um registro
       de verificação do Google no DNS; conferir se é do Search Console).
-- [ ] **Google Ads:** quando houver ID `AW-` e rótulo da conversão de compra,
-      cadastrar na Vercel (`NEXT_PUBLIC_GOOGLE_ADS_ID` e
-      `NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_LABEL`) e publicar de novo. Decidir se
-      haverá conversão offline por `gclid`.
+- [ ] **Google Ads:** conversão de compra no ar desde 03/12/2026. Conferir a
+      marcação automática ligada, deixar a compra importada do GA4 (se houver)
+      como secundária e confirmar o primeiro registro na primeira venda vinda de
+      anúncio. Pix ou boleto pagos depois de fechar a página não contam na tag.
+      Decidir se haverá conversão offline por `gclid`.
 - [ ] **Microsoft Clarity:** adiado em 03/12/2026. Grava a tela, então exige
       programação com mascaramento; só carregar a chave não funciona.
 - [ ] **Depoimentos reais:** a seção da home está oculta. Para exibir, preencher
