@@ -220,16 +220,47 @@ export function plainText(node: Doc | Node): string {
   if (node.type === "hardBreak") return " ";
   if (node.type === "image" || node.type === "horizontalRule") return "";
   const children = "content" in node && node.content ? node.content : [];
-  const sep = [
-    "paragraph",
-    "heading",
-    "listItem",
-    "blockquote",
-    "doc",
-  ].includes(node.type)
-    ? " "
-    : "";
+  // Blocos se separam por espaço; trechos de uma mesma linha, não (senão um
+  // negrito antes de ponto viraria "assim .").
+  const sep = ["paragraph", "heading"].includes(node.type) ? "" : " ";
   return children.map(plainText).join(sep);
+}
+
+export type FaqItem = { question: string; answer: string };
+
+const FAQ_TITLE = /^(perguntas|dúvidas) (frequentes|comuns)\b/i;
+const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
+
+/**
+ * Perguntas e respostas de um post, para os dados estruturados: o título
+ * "Perguntas frequentes" (ou "Dúvidas frequentes…"), cada subtítulo abaixo dele
+ * é uma pergunta e o texto que vem depois é a resposta, até o próximo título.
+ */
+export function faqFromDoc(doc: Doc): FaqItem[] {
+  const items: { question: string; parts: string[] }[] = [];
+  let inFaq = false;
+  let current: (typeof items)[number] | null = null;
+
+  for (const node of doc.content) {
+    if (node.type === "heading" && node.attrs.level === 2) {
+      inFaq = FAQ_TITLE.test(oneLine(plainText(node)));
+      current = null;
+    } else if (node.type === "horizontalRule") {
+      current = null;
+    } else if (inFaq && node.type === "heading") {
+      current = { question: oneLine(plainText(node)), parts: [] };
+      items.push(current);
+    } else {
+      current?.parts.push(plainText(node));
+    }
+  }
+
+  return items
+    .map((i) => ({
+      question: i.question,
+      answer: oneLine(i.parts.join(" ")),
+    }))
+    .filter((i) => i.question && i.answer);
 }
 
 /** Minutos de leitura (200 palavras por minuto, no mínimo 1). */

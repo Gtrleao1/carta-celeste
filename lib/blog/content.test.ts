@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   excerptFromDoc,
+  faqFromDoc,
   isAllowedImageSrc,
   isSafeHref,
   plainText,
@@ -224,6 +225,49 @@ describe("utilidades de leitura", () => {
     expect(e.endsWith("…")).toBe(true);
     expect(e.length).toBeLessThanOrEqual(51);
     expect(excerptFromDoc(d, 200)).toBe("Lua nova Um texto curto sobre a lua.");
+  });
+});
+
+describe("faqFromDoc", () => {
+  const h = (level: 2 | 3, value: string) => ({
+    type: "heading",
+    attrs: { level },
+    content: [text(value)],
+  });
+  const p = (...content: unknown[]) => ({ type: "paragraph", content });
+
+  it("lê só as perguntas da seção de perguntas frequentes", () => {
+    const d = ok(
+      doc(
+        h(2, "O que é"),
+        h(3, "Isto não é pergunta da seção"),
+        p(text("fora")),
+        h(2, "Dúvidas frequentes sobre aspectos"),
+        h(3, "Linha vermelha é ruim?"),
+        p(
+          text("Não "),
+          { type: "text", text: "sempre", marks: [{ type: "bold" }] },
+          text("."),
+        ),
+        {
+          type: "bulletList",
+          content: [
+            { type: "listItem", content: [p(text("um"))] },
+            { type: "listItem", content: [p(text("dois"))] },
+          ],
+        },
+        h(3, "Sem resposta?"),
+        h(2, "Como fazer o seu mapa"),
+        p(text("chamada")),
+      ),
+    );
+    expect(faqFromDoc(d)).toEqual([
+      { question: "Linha vermelha é ruim?", answer: "Não sempre. um dois" },
+    ]);
+  });
+
+  it("post sem a seção não tem perguntas", () => {
+    expect(faqFromDoc(ok(doc(h(2, "Tema"), p(text("a")))))).toEqual([]);
   });
 });
 

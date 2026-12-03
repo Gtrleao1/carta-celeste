@@ -144,6 +144,7 @@ Next.js (App Router) + TypeScript estrito, Tailwind CSS 4 + shadcn/ui, Supabase 
 - **Imagens:** bucket público `blog` do Supabase Storage. `POST /api/admin/blog/imagem` (só admin, limite de 30/min) confere o tipo pelos primeiros bytes (jpg, png, webp, gif) e aceita até 4 MB (a Vercel limita o corpo a 4,5 MB); o navegador reduz a foto para 1600 px e converte em WebP antes de enviar (`lib/blog/upload-image.ts`). Só endereços desse bucket são aceitos em capa e imagens do texto. `next.config.ts` libera esse host para o `next/image`.
 - **Importar HTML** (botão no editor, `lib/blog/import-html.ts`): o arquivo é lido no navegador e convertido pelo editor para o JSON de sempre; o HTML não é guardado. O `<h1>` vira título, `meta description` vira resumo, a imagem antes do texto vira capa; título e resumo já digitados não são sobrescritos. Só entram imagens embutidas (`data:`, enviadas ao bucket) ou já do bucket; as demais são avisadas. Tabelas viram parágrafos.
 - A lista do admin tem o botão **Editar** em cada post (rascunho ou publicado).
+- **FAQ nos dados estruturados:** título 2 "Perguntas frequentes" (ou "Dúvidas frequentes …"), cada subtítulo abaixo vira pergunta e o texto seguinte, resposta (`faqFromDoc`); o post sai com `FAQPage` além de `BlogPosting`. Com outro título, não há FAQ.
 - Páginas públicas estáticas com `revalidate = 300`; `app/sitemap.ts` e `app/robots.ts` existem (robots bloqueia admin, api, conta, pedidos e compra).
 
 ## Área do cliente e admin (Etapa 7)

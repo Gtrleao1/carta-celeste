@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 
 import { PostContent } from "@/components/blog/post-content";
 import { buttonVariants } from "@/components/ui/button";
-import { excerptFromDoc, readingMinutes } from "@/lib/blog/content";
+import { excerptFromDoc, faqFromDoc, readingMinutes } from "@/lib/blog/content";
 import { getPublishedPostBySlug, getPublishedPosts } from "@/lib/blog/queries";
 import { DISCLAIMER, SITE } from "@/lib/site-config";
 import { SITE_URL } from "@/lib/site-origin";
@@ -67,15 +67,32 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
     mainEntityOfPage: `${siteUrl}/blog/${post.slug}`,
   };
 
+  // Perguntas frequentes do texto, quando houver (para buscadores e IAs).
+  const faq = faqFromDoc(post.content);
+  const faqLd = faq.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faq.map((f) => ({
+          "@type": "Question",
+          name: f.question,
+          acceptedAnswer: { "@type": "Answer", text: f.answer },
+        })),
+      }
+    : null;
+
   return (
     <article className="mx-auto grid w-full max-w-3xl gap-8 px-4 py-10 md:py-14">
-      <script
-        type="application/ld+json"
-        // JSON gerado por nós a partir de campos já validados; `<` escapado.
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      {[jsonLd, faqLd].filter(Boolean).map((data, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          // JSON gerado por nós a partir de campos já validados; `<` escapado.
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+          }}
+        />
+      ))}
 
       <header className="grid gap-4">
         <Link
