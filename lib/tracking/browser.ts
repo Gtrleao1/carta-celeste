@@ -3,6 +3,7 @@ import { readConsent } from "./consent";
 
 export type TrackName =
   | "PageView"
+  | "CompleteRegistration"
   | "ViewContent"
   | "InitiateCheckout"
   | "AddPaymentInfo"
@@ -21,6 +22,7 @@ export type TrackParams = {
 /** Nome do evento equivalente no GA4. */
 const GA_NAME: Record<TrackName, string> = {
   PageView: "page_view",
+  CompleteRegistration: "sign_up",
   ViewContent: "view_item",
   InitiateCheckout: "begin_checkout",
   AddPaymentInfo: "add_payment_info",
@@ -107,6 +109,18 @@ export function markPurchaseSent(orderId: string): boolean {
     localStorage.setItem(key, "1");
   } catch {
     // sem armazenamento: o GA4/Ads descartam por transaction_id e a Meta por event_id
+  }
+  return true;
+}
+
+/** Cadastro já contado nesta sessão do navegador (evita repetir no reenvio). */
+export function markSignUpSent(): boolean {
+  const key = "cc_signup";
+  try {
+    if (sessionStorage.getItem(key)) return false;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // sem armazenamento: na pior hipótese, o reenvio conta de novo
   }
   return true;
 }

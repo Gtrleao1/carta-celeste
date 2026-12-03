@@ -56,14 +56,14 @@ export default function PrivacidadePage() {
           aceitar os cookies no aviso do site, usamos o Pixel e a API de
           Conversões da Meta, o Google Analytics e o Google Ads para saber quais
           páginas são visitadas e se os nossos anúncios levam a compras. Isso
-          envia a eles as páginas que você visita, o valor e o produto da
-          compra, o número do pedido, identificadores de cookies (como o _fbp, o
-          _fbc, o _ga e o gclid), o endereço IP, o navegador e o seu e-mail em
-          formato criptografado (hash). Nunca enviamos o seu nome, a sua data,
-          hora ou cidade de nascimento, o seu CPF nem o conteúdo do seu mapa
-          astral. Se você recusar, nada disso é carregado nem enviado. Você pode
-          mudar a escolha a qualquer momento em “Preferências de cookies”, no
-          rodapé do site.
+          envia a eles as páginas que você visita, o fato de uma conta ter sido
+          criada, o valor e o produto da compra, o número do pedido,
+          identificadores de cookies (como o _fbp, o _fbc, o _ga e o gclid), o
+          endereço IP, o navegador e o seu e-mail em formato criptografado
+          (hash). Nunca enviamos o seu nome, a sua data, hora ou cidade de
+          nascimento, o seu CPF nem o conteúdo do seu mapa astral. Se você
+          recusar, nada disso é carregado nem enviado. Você pode mudar a escolha
+          a qualquer momento em “Preferências de cookies”, no rodapé do site.
         </li>
       </ul>
 

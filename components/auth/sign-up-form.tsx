@@ -7,6 +7,7 @@ import { signUp } from "@/app/(auth)/actions";
 import { ConfirmEmailNotice } from "@/components/auth/confirm-email-notice";
 import { ExistingAccountNotice } from "@/components/auth/existing-account-notice";
 import { Field, FormMessage, SubmitButton } from "@/components/auth/form-parts";
+import { useTrackSignUp } from "@/components/tracking/track-sign-up";
 import type { FormState } from "@/lib/auth/form-state";
 import { DEFAULT_PATH } from "@/lib/auth/redirect";
 
@@ -19,6 +20,7 @@ export function SignUpForm({ next }: { next: string }) {
   // montado, escondido, para "Corrigir o e-mail" não perder o que foi digitado).
   const [editedFor, setEditedFor] = useState<FormState | null>(null);
   const showNotice = Boolean(state.pendingEmail) && editedFor !== state;
+  useTrackSignUp(Boolean(state.pendingEmail));
 
   return (
     <div className="grid gap-4">

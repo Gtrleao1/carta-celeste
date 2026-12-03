@@ -8,6 +8,7 @@ import { ExistingAccountNotice } from "@/components/auth/existing-account-notice
 import { Field, FormMessage, SubmitButton } from "@/components/auth/form-parts";
 import { BirthFields } from "@/components/checkout/birth-fields";
 import { ConfirmEmailNotice } from "@/components/auth/confirm-email-notice";
+import { useTrackSignUp } from "@/components/tracking/track-sign-up";
 import { Button } from "@/components/ui/button";
 import type { FormState } from "@/lib/auth/form-state";
 import { firstStepErrors, hasFirstStepError } from "@/lib/checkout/first-step";
@@ -99,6 +100,7 @@ export function OrderForm({
   // a pessoa digitou). Uma nova resposta do servidor volta a mostrar o formulário.
   const [editedFor, setEditedFor] = useState<FormState | null>(null);
   const showNotice = Boolean(state.pendingEmail) && editedFor !== state;
+  useTrackSignUp(Boolean(state.pendingEmail));
 
   return (
     <div className="grid gap-4">
