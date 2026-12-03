@@ -89,6 +89,19 @@ export function PostForm({ initial }: { initial: PostFormValues }) {
   const errors = state.fieldErrors ?? {};
   const published = initial.status === "published";
 
+  // "Salvo" vale só enquanto nada mudou desde o envio que deu certo.
+  const [sent, setSent] = useState<string | null>(null);
+  const current = JSON.stringify([
+    title,
+    slug,
+    excerpt,
+    coverUrl,
+    coverAlt,
+    doc,
+  ]);
+  const saved = Boolean(state.message) && sent === current;
+  const savedLabel = saved ? "Salvo ✓" : null;
+
   async function onPickCover(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -110,7 +123,12 @@ export function PostForm({ initial }: { initial: PostFormValues }) {
   }
 
   return (
-    <form action={action} className="grid gap-6" noValidate>
+    <form
+      action={action}
+      onSubmit={() => setSent(current)}
+      className="grid gap-6"
+      noValidate
+    >
       {initial.id && <input type="hidden" name="id" value={initial.id} />}
       <input type="hidden" name="content" value={JSON.stringify(doc)} />
       <input type="hidden" name="cover_url" value={coverUrl} />
@@ -256,17 +274,36 @@ export function PostForm({ initial }: { initial: PostFormValues }) {
         <RichEditor
           initial={initial.content}
           onChange={setDoc}
+          wantCover={!coverUrl}
+          onImport={(post) => {
+            // Só preenche o que está vazio: nada digitado é sobrescrito.
+            if (!title.trim() && post.title) {
+              setTitle(post.title);
+              if (!slugTouched) setSlug(slugify(post.title));
+            }
+            if (!excerpt.trim()) setExcerpt(post.excerpt);
+            if (post.cover) {
+              setCoverUrl(post.cover.url);
+              setCoverAlt(post.cover.alt);
+            }
+          }}
           invalid={Boolean(errors.content)}
         />
         <FieldError errors={errors.content} />
       </div>
 
-      <FormMessage state={state} />
-
-      <div className="bg-background/95 sticky bottom-0 -mx-4 flex flex-wrap gap-3 border-t px-4 py-3">
+      {/* A resposta fica junto dos botões, que estão sempre à vista. */}
+      <div className="bg-background/95 sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t px-4 py-3">
+        {(state.error || saved) && (
+          <div className="w-full" role="status">
+            <FormMessage state={state} />
+          </div>
+        )}
         {published ? (
           <>
-            <IntentButton intent="draft">Salvar alterações</IntentButton>
+            <IntentButton intent="draft">
+              {savedLabel ?? "Salvar alterações"}
+            </IntentButton>
             <IntentButton
               intent="unpublish"
               variant="outline"
@@ -281,7 +318,7 @@ export function PostForm({ initial }: { initial: PostFormValues }) {
               Publicar
             </IntentButton>
             <IntentButton intent="draft" variant="outline">
-              Salvar rascunho
+              {savedLabel ?? "Salvar rascunho"}
             </IntentButton>
           </>
         )}

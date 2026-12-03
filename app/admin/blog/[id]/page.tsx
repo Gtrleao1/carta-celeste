@@ -67,8 +67,9 @@ export default async function EditPostPage({
       {query.criado && (
         <Alert>
           <AlertDescription>
-            Rascunho criado. Escreva à vontade e clique em “Publicar” quando
-            estiver pronto.
+            {live
+              ? "Post publicado. Ele aparece no blog em até 5 minutos."
+              : "Rascunho criado. Escreva à vontade e clique em “Publicar” quando estiver pronto."}
           </AlertDescription>
         </Alert>
       )}
@@ -81,7 +82,8 @@ export default async function EditPostPage({
       )}
 
       <PostForm
-        key={`${post.id}-${post.status}`}
+        // Sem o status na chave: publicar não pode apagar a confirmação.
+        key={post.id}
         initial={{
           id: post.id,
           title: post.title,

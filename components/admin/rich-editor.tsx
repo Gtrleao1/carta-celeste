@@ -7,11 +7,20 @@ import { useRef, useState } from "react";
 
 import { uploadBlogImage } from "@/lib/blog/upload-image";
 import type { Doc } from "@/lib/blog/content";
+import {
+  importHtml,
+  MAX_HTML_BYTES,
+  type ImportedPost,
+} from "@/lib/blog/import-html";
 
 type Props = {
   initial: Doc;
   /** Chamado a cada mudança, com o JSON do texto. */
   onChange: (doc: Doc) => void;
+  /** Título, resumo e capa lidos de um arquivo HTML importado. */
+  onImport: (post: ImportedPost) => void;
+  /** O post ainda não tem capa: a primeira imagem do arquivo pode virar capa. */
+  wantCover: boolean;
   invalid?: boolean;
 };
 
@@ -24,8 +33,17 @@ const btnOn = "bg-primary/15 border-primary text-foreground";
  * listas, citação, link e imagens, com barra de ferramentas em português. O
  * resultado é salvo como JSON e só os blocos permitidos chegam ao site.
  */
-export function RichEditor({ initial, onChange, invalid }: Props) {
+export function RichEditor({
+  initial,
+  onChange,
+  onImport,
+  wantCover,
+  invalid,
+}: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const htmlRef = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+  const [importNote, setImportNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
@@ -111,6 +129,49 @@ export function RichEditor({ initial, onChange, invalid }: Props) {
       );
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onPickHtml(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !editor) return;
+    if (
+      !editor.isEmpty &&
+      !window.confirm("Substituir o texto atual pelo do arquivo?")
+    ) {
+      return;
+    }
+    setImporting(true);
+    setUploadError(null);
+    setImportNote(null);
+    try {
+      if (file.size > MAX_HTML_BYTES) {
+        throw new Error("O arquivo é grande demais. Use um de até 20 MB.");
+      }
+      const post = await importHtml(await file.text(), {
+        upload: uploadBlogImage,
+        wantCover,
+      });
+      editor.commands.setContent(post.html, { emitUpdate: true });
+      onImport(post);
+      const skipped = post.skippedImages
+        ? ` ${post.skippedImages} imagem(ns) ficaram de fora: ${
+            post.uploadError ??
+            "só entram imagens embutidas no próprio arquivo."
+          }`
+        : "";
+      setImportNote(
+        `Arquivo importado. Revise o texto antes de publicar.${skipped}`,
+      );
+    } catch (err) {
+      setUploadError(
+        err instanceof Error
+          ? err.message
+          : "Não foi possível importar o arquivo.",
+      );
+    } finally {
+      setImporting(false);
     }
   }
 
@@ -231,6 +292,14 @@ export function RichEditor({ initial, onChange, invalid }: Props) {
         >
           —
         </button>
+        <button
+          type="button"
+          className={btn}
+          disabled={importing}
+          onClick={() => htmlRef.current?.click()}
+        >
+          {importing ? "Importando…" : "Importar HTML"}
+        </button>
         <span className="ml-auto flex gap-1.5">
           <button
             type="button"
@@ -260,7 +329,22 @@ export function RichEditor({ initial, onChange, invalid }: Props) {
           aria-hidden="true"
           onChange={onPickImage}
         />
+        <input
+          ref={htmlRef}
+          type="file"
+          accept=".html,.htm,text/html"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          onChange={onPickHtml}
+        />
       </div>
+
+      {importNote && (
+        <p role="status" className="border-border border-b p-2 text-sm">
+          {importNote}
+        </p>
+      )}
 
       {linkOpen && (
         <div className="border-border bg-muted/20 flex flex-wrap items-center gap-2 border-b p-2">

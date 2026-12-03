@@ -72,6 +72,13 @@ export default async function AdminBlogPage({
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
+                  <Link
+                    href={`/admin/blog/${p.id}`}
+                    aria-label={`Editar: ${p.title}`}
+                    className={buttonVariants({ variant: "outline" })}
+                  >
+                    Editar
+                  </Link>
                   {live && (
                     <Link
                       href={`/blog/${p.slug}`}
