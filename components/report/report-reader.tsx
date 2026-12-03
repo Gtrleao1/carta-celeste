@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { RotateHint } from "@/components/report/rotate-hint";
 import { WheelDialog } from "@/components/report/wheel-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import { StripArrow } from "@/components/ui/strip-arrow";
@@ -528,6 +529,8 @@ export function ReportReader({
           </div>
         )}
       </article>
+
+      <RotateHint />
 
       <WheelDialog
         open={zoomed}

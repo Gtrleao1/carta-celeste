@@ -195,9 +195,72 @@ body:has([data-leitor]) .site-header {
   }
 }
 
-/* Com a mandala ampliada aberta, a página atrás não rola. */
-html:has(.mandala-dialog[open]) {
+/* Com a mandala ampliada (ou o aviso de girar) aberta, a página não rola. */
+html:has(.mandala-dialog[open]),
+html:has(.rotate-hint[open]) {
   overflow: hidden;
+}
+
+/*
+ * Aviso "vire o celular" do leitor: três voltas e para. Sem animação (ou com
+ * "reduzir movimento") o desenho fica parado, já deitado.
+ */
+.rotate-hint {
+  animation: wheel-fade 0.35s ease-out both;
+}
+.rotate-hint-phone {
+  transform: rotate(-90deg);
+  transform-origin: 120px 120px;
+  animation: rotate-hint-phone 2.4s ease-in-out 3;
+}
+.rotate-hint-upright {
+  opacity: 0;
+  animation: rotate-hint-upright 2.4s linear 3;
+}
+.rotate-hint-sideways {
+  animation: rotate-hint-sideways 2.4s linear 3;
+}
+@keyframes rotate-hint-phone {
+  0%,
+  20%,
+  100% {
+    transform: rotate(0deg);
+  }
+  45%,
+  88% {
+    transform: rotate(-90deg);
+  }
+}
+@keyframes rotate-hint-upright {
+  0%,
+  20%,
+  100% {
+    opacity: 1;
+  }
+  28%,
+  92% {
+    opacity: 0;
+  }
+}
+@keyframes rotate-hint-sideways {
+  0%,
+  38%,
+  96%,
+  100% {
+    opacity: 0;
+  }
+  48%,
+  86% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rotate-hint,
+  .rotate-hint-phone,
+  .rotate-hint-upright,
+  .rotate-hint-sideways {
+    animation: none;
+  }
 }
 
 /* Roda do céu (home): signo e casa acesos do Sol e da Lua. Só opacidade muda. */
