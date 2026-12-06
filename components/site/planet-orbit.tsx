@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { PlanetOrbitMotion } from "@/components/site/planet-orbit-motion";
+import { polar, wheelAngle } from "@/lib/chart-wheel/geometry";
 import { PLANET_GLYPHS, SIGN_GLYPHS } from "@/lib/chart-wheel/svg";
 
 const ORBIT_ID = "orbita-planetas";
@@ -96,12 +97,11 @@ const ELEMENT_FILL = ["fill-fire", "fill-earth", "fill-air", "fill-water"];
 
 /** Mandala decorativa do centro: anéis, doze divisões e os signos. */
 function CenterWheel() {
-  const point = (r: number, deg: number) => {
-    const a = (deg - 90) * (Math.PI / 180);
-    return [
-      Number((100 + r * Math.cos(a)).toFixed(2)),
-      Number((100 + r * Math.sin(a)).toFixed(2)),
-    ];
+  // Mesma convenção das rodas calculadas: 0° de Áries à esquerda (onde fica o
+  // Ascendente, início da casa 1) e os signos avançando no sentido anti-horário.
+  const point = (r: number, longitude: number) => {
+    const p = polar(100, 100, r, wheelAngle(longitude, null));
+    return [Number(p.x.toFixed(2)), Number(p.y.toFixed(2))];
   };
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" className="h-full w-full">
