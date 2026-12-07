@@ -4,8 +4,10 @@ import { getPublishedPosts } from "@/lib/blog/queries";
 import { getActiveProducts } from "@/lib/products";
 import { SITE_URL } from "@/lib/site-origin";
 
-// Atualizado a cada hora (posts e produtos novos entram sem deploy).
-export const revalidate = 3600;
+// Montado a cada pedido: com cache por tempo, o arquivo publicado ficou preso
+// na versão do deploy e artigos novos não entravam (2026-12-07). Só robôs o
+// leem, então são duas consultas leves de vez em quando.
+export const dynamic = "force-dynamic";
 
 const base = () => SITE_URL;
 
