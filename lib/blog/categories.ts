@@ -57,9 +57,10 @@ export const CATEGORY_SLUGS = BLOG_CATEGORIES.map((c) => c.slug) as [
 
 /**
  * Com menos textos que isto, a página da categoria existe para o leitor, mas
- * fica fora do Google e do sitemap (página quase vazia).
+ * fica fora do Google e do sitemap. Decisão do dono (2026-12-08): todo
+ * conteúdo do blog pode ser indexado; só a categoria ainda vazia fica de fora.
  */
-export const CATEGORY_MIN_POSTS = 3;
+export const CATEGORY_MIN_POSTS = 1;
 
 export function findCategory(slug: string | null | undefined) {
   return BLOG_CATEGORIES.find((c) => c.slug === slug) ?? null;

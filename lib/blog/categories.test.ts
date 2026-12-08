@@ -23,16 +23,16 @@ describe("categorias do blog", () => {
     );
   });
 
-  it("só vai para o Google a categoria com pelo menos 3 textos", () => {
+  it("vai para o Google toda categoria com texto; a vazia fica de fora", () => {
     const posts = [
       post("a", "planetas"),
-      post("b", "planetas"),
-      post("c", "planetas"),
       post("d", "aspectos"),
-      post("e", "aspectos"),
       post("f", null),
     ];
-    expect(indexableCategories(posts).map((c) => c.slug)).toEqual(["planetas"]);
+    expect(indexableCategories(posts).map((c) => c.slug)).toEqual([
+      "planetas",
+      "aspectos",
+    ]);
   });
 
   it("sugere até 3 textos da mesma categoria, sem repetir o atual", () => {
