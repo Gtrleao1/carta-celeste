@@ -7,6 +7,7 @@ import {
   slugify,
   type Doc,
 } from "./content";
+import { CATEGORY_SLUGS, type CategorySlug } from "./categories";
 
 export const POST_INTENTS = ["draft", "publish", "unpublish"] as const;
 export type PostIntent = (typeof POST_INTENTS)[number];
@@ -20,6 +21,9 @@ const postFieldsSchema = z.object({
   excerpt: text(400),
   cover_url: text(600),
   cover_alt: text(300),
+  category: z.union([z.literal(""), z.enum(CATEGORY_SLUGS)], {
+    error: "Escolha uma categoria da lista.",
+  }),
   content: z.string().max(2_000_000),
   intent: z.enum(POST_INTENTS),
 });
@@ -30,6 +34,7 @@ export type PostInput = {
   excerpt: string;
   cover_url: string | null;
   cover_alt: string;
+  category: CategorySlug | null;
   content: Doc;
   intent: PostIntent;
 };
@@ -50,6 +55,7 @@ export function parsePostForm(formData: FormData): PostParseResult {
     excerpt: formData.get("excerpt") ?? "",
     cover_url: formData.get("cover_url") ?? "",
     cover_alt: formData.get("cover_alt") ?? "",
+    category: formData.get("category") ?? "",
     content: formData.get("content") ?? "",
     intent: formData.get("intent") ?? "draft",
   });
@@ -85,6 +91,13 @@ export function parsePostForm(formData: FormData): PostParseResult {
     };
   }
 
+  if (f.intent === "publish" && !f.category) {
+    return {
+      success: false,
+      fieldErrors: { category: ["Escolha a categoria antes de publicar."] },
+    };
+  }
+
   return {
     success: true,
     data: {
@@ -93,6 +106,7 @@ export function parsePostForm(formData: FormData): PostParseResult {
       excerpt: f.excerpt || excerptFromDoc(doc.doc),
       cover_url: f.cover_url || null,
       cover_alt: f.cover_alt,
+      category: f.category || null,
       content: doc.doc,
       intent: f.intent,
     },

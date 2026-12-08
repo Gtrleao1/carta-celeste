@@ -10,8 +10,10 @@ import { FormMessage } from "@/components/auth/form-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import type { FormState } from "@/lib/auth/form-state";
+import { BLOG_CATEGORIES } from "@/lib/blog/categories";
 import { slugify, type Doc } from "@/lib/blog/content";
 import { uploadBlogImage } from "@/lib/blog/upload-image";
 
@@ -22,6 +24,7 @@ export type PostFormValues = {
   excerpt: string;
   cover_url: string;
   cover_alt: string;
+  category: string;
   content: Doc;
   status: "draft" | "published";
 };
@@ -32,6 +35,7 @@ export const EMPTY_POST: PostFormValues = {
   excerpt: "",
   cover_url: "",
   cover_alt: "",
+  category: "",
   content: { type: "doc", content: [] },
   status: "draft",
 };
@@ -82,6 +86,7 @@ export function PostForm({ initial }: { initial: PostFormValues }) {
   const [excerpt, setExcerpt] = useState(initial.excerpt);
   const [coverUrl, setCoverUrl] = useState(initial.cover_url);
   const [coverAlt, setCoverAlt] = useState(initial.cover_alt);
+  const [category, setCategory] = useState(initial.category);
   const [doc, setDoc] = useState<Doc>(initial.content);
   const [coverBusy, setCoverBusy] = useState(false);
   const [coverError, setCoverError] = useState<string | null>(null);
@@ -97,6 +102,7 @@ export function PostForm({ initial }: { initial: PostFormValues }) {
     excerpt,
     coverUrl,
     coverAlt,
+    category,
     doc,
   ]);
   const saved = Boolean(state.message) && sent === current;
@@ -171,6 +177,29 @@ export function PostForm({ initial }: { initial: PostFormValues }) {
           a partir do título; só mude se quiser.
         </p>
         <FieldError errors={errors.slug} />
+      </div>
+
+      <div className="grid gap-1.5">
+        <Label htmlFor="category">Categoria</Label>
+        <NativeSelect
+          id="category"
+          name="category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          aria-invalid={errors.category ? true : undefined}
+          aria-describedby="category-hint"
+        >
+          <option value="">Escolha uma categoria</option>
+          {BLOG_CATEGORIES.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </NativeSelect>
+        <p id="category-hint" className="text-muted-foreground text-xs">
+          Obrigatória para publicar. Define o filtro do blog e o “Leia também”.
+        </p>
+        <FieldError errors={errors.category} />
       </div>
 
       <fieldset className="grid gap-3">

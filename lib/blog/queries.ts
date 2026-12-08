@@ -12,11 +12,13 @@ export type PostSummary = {
   cover_url: string | null;
   cover_alt: string;
   published_at: string;
+  category: string | null;
 };
 
 export type Post = PostSummary & { content: Doc; updated_at: string };
 
-const SUMMARY = "id, slug, title, excerpt, cover_url, cover_alt, published_at";
+const SUMMARY =
+  "id, slug, title, excerpt, cover_url, cover_alt, published_at, category";
 
 // A RLS já deixa o visitante ler só posts publicados e com a data de
 // publicação vencida; o filtro abaixo só deixa isso explícito.

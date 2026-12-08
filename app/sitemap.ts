@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { categoryPath, indexableCategories } from "@/lib/blog/categories";
 import { getPublishedPosts } from "@/lib/blog/queries";
 import { getActiveProducts } from "@/lib/products";
 import { SITE_URL } from "@/lib/site-origin";
@@ -26,6 +27,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: p.published_at,
       changeFrequency: "monthly" as const,
       priority: 0.6,
+    })),
+    ...indexableCategories(posts).map((c) => ({
+      url: `${url}${categoryPath(c.slug)}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.5,
     })),
     ...products.map((p) => ({
       url: `${url}/mapa/${p.slug}`,

@@ -43,6 +43,7 @@ describe("parsePostForm", () => {
         slug: "Meu Endereço Novo",
         excerpt: "Resumo meu.",
         content: doc(),
+        category: "planetas",
         intent: "publish",
       }),
     );
@@ -70,6 +71,24 @@ describe("parsePostForm", () => {
       parsePostForm(form({ title: "A", content: empty, intent: "draft" }))
         .success,
     ).toBe(true);
+  });
+
+  it("exige categoria para publicar e recusa categoria desconhecida", () => {
+    const pub = parsePostForm(
+      form({ title: "A", content: doc(), intent: "publish" }),
+    );
+    expect(pub.success).toBe(false);
+    if (!pub.success)
+      expect(pub.fieldErrors.category?.[0]).toMatch(/categoria/);
+    const bad = parsePostForm(
+      form({
+        title: "A",
+        category: "signos",
+        content: doc(),
+        intent: "draft",
+      }),
+    );
+    expect(bad.success).toBe(false);
   });
 
   it("capa só pode ser imagem do nosso Storage", () => {

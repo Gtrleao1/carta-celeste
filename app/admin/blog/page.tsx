@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { requireAdmin } from "@/lib/admin/auth";
+import { findCategory } from "@/lib/blog/categories";
 import { nowMs } from "@/lib/admin/time";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -19,7 +20,7 @@ export default async function AdminBlogPage({
 
   const { data: posts, error } = await createAdminClient()
     .from("posts")
-    .select("id, slug, title, status, published_at, updated_at")
+    .select("id, slug, title, status, category, published_at, updated_at")
     .order("updated_at", { ascending: false });
   if (error) throw new Error(`Erro ao buscar posts: ${error.message}`);
 
@@ -66,6 +67,7 @@ export default async function AdminBlogPage({
                   </Link>
                   <p className="text-muted-foreground text-sm">
                     /blog/{p.slug} ·{" "}
+                    {findCategory(p.category)?.name ?? "sem categoria"} ·{" "}
                     {p.published_at
                       ? `publicado em ${dateTime.format(new Date(p.published_at))}`
                       : `editado em ${dateTime.format(new Date(p.updated_at))}`}

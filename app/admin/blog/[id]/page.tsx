@@ -22,7 +22,7 @@ export default async function EditPostPage({
   const { data: post } = await createAdminClient()
     .from("posts")
     .select(
-      "id, slug, title, excerpt, cover_url, cover_alt, content, status, published_at",
+      "id, slug, title, excerpt, cover_url, cover_alt, category, content, status, published_at",
     )
     .eq("id", id)
     .maybeSingle();
@@ -91,6 +91,7 @@ export default async function EditPostPage({
           excerpt: post.excerpt,
           cover_url: post.cover_url ?? "",
           cover_alt: post.cover_alt,
+          category: post.category ?? "",
           content: content.ok ? content.doc : { type: "doc", content: [] },
           status: post.status as "draft" | "published",
         }}

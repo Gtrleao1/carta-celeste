@@ -17,6 +17,7 @@ const uuid = z.string().uuid();
 /** Páginas públicas que mostram posts (estáticas, com revalidação de 5 min). */
 function revalidateBlog(...slugs: (string | null | undefined)[]) {
   revalidatePath("/blog");
+  revalidatePath("/blog/categoria/[category]", "page");
   revalidatePath("/sitemap.xml");
   for (const slug of new Set(slugs)) {
     if (slug) revalidatePath(`/blog/${slug}`);
@@ -63,6 +64,13 @@ export async function savePost(
       : intent === "unpublish"
         ? "draft"
         : (existing?.status ?? "draft");
+  // Post no ar não pode ficar sem categoria ("Salvar alterações").
+  if (status === "published" && !fields.category) {
+    return {
+      fieldErrors: { category: ["Escolha a categoria do post."] },
+      error: "Confira os campos destacados.",
+    };
+  }
   const publishedAt =
     status === "published"
       ? (existing?.published_at ?? new Date().toISOString())

@@ -5,6 +5,11 @@ import { notFound } from "next/navigation";
 
 import { PostContent } from "@/components/blog/post-content";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  categoryPath,
+  findCategory,
+  relatedPosts,
+} from "@/lib/blog/categories";
 import { excerptFromDoc, faqFromDoc, readingMinutes } from "@/lib/blog/content";
 import { getPublishedPostBySlug, getPublishedPosts } from "@/lib/blog/queries";
 import { DISCLAIMER, SITE } from "@/lib/site-config";
@@ -52,6 +57,8 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
 
   const minutes = readingMinutes(post.content);
   const siteUrl = SITE_URL;
+  const category = findCategory(post.category);
+  const related = relatedPosts(await getPublishedPosts(), post);
 
   // Dados estruturados para o Google (artigo).
   const jsonLd = {
@@ -95,12 +102,25 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       ))}
 
       <header className="grid gap-4">
-        <Link
-          href="/blog"
-          className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-4"
-        >
-          ← Blog
-        </Link>
+        <p className="text-muted-foreground flex flex-wrap gap-2 text-sm">
+          <Link
+            href="/blog"
+            className="hover:text-foreground underline underline-offset-4"
+          >
+            ← Blog
+          </Link>
+          {category && (
+            <>
+              <span aria-hidden="true">·</span>
+              <Link
+                href={categoryPath(category.slug)}
+                className="text-primary underline underline-offset-4"
+              >
+                {category.name}
+              </Link>
+            </>
+          )}
+        </p>
         <h1 className="text-4xl leading-tight font-semibold text-balance sm:text-5xl">
           {post.title}
         </h1>
@@ -145,6 +165,26 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           Receber minha carta
         </Link>
       </aside>
+
+      {related.length > 0 && (
+        <nav aria-labelledby="leia-tambem" className="grid gap-3">
+          <h2 id="leia-tambem" className="text-2xl font-semibold">
+            Leia também
+          </h2>
+          <ul className="grid gap-2">
+            {related.map((other) => (
+              <li key={other.id}>
+                <Link
+                  href={`/blog/${other.slug}`}
+                  className="text-primary underline underline-offset-4"
+                >
+                  {other.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       <p className="text-muted-foreground text-xs">{DISCLAIMER}</p>
     </article>
