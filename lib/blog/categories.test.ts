@@ -13,7 +13,8 @@ const post = (slug: string, category: string | null) => ({ slug, category });
 describe("categorias do blog", () => {
   it("o banco aceita exatamente as categorias do código", () => {
     const sql = readFileSync(
-      "supabase/migrations/20261207000032_categorias_do_blog.sql",
+      // A migração mais recente que define a lista.
+      "supabase/migrations/20261208000033_categorias_signos_e_ascendentes.sql",
       "utf8",
     );
     const check = /check \(category in \(([^)]+)\)\)/.exec(sql)?.[1] ?? "";
@@ -46,7 +47,7 @@ describe("categorias do blog", () => {
   });
 
   it("endereço desconhecido não é categoria", () => {
-    expect(findCategory("signos")).toBeNull();
+    expect(findCategory("luas")).toBeNull();
     expect(findCategory("planetas")?.name).toBe("Planetas");
   });
 });

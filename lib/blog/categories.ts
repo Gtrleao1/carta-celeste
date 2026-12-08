@@ -17,6 +17,18 @@ export const BLOG_CATEGORIES = [
       "Antes de fazer o mapa, vale saber o que informar e o que comparar. Estes textos explicam o passo a passo e o papel da hora de nascimento.",
   },
   {
+    slug: "signos",
+    name: "Signos",
+    intro:
+      "Cada signo tem um jeito próprio de agir e sentir. No seu mapa, ele não fala só do Sol: aparece também na Lua, nos planetas e nas casas.",
+  },
+  {
+    slug: "ascendentes",
+    name: "Ascendentes",
+    intro:
+      "O Ascendente é o signo que surgia no horizonte quando você nasceu. Ele depende da hora e do lugar, e fala do seu jeito de começar as coisas.",
+  },
+  {
     slug: "planetas",
     name: "Planetas",
     intro:

@@ -83,7 +83,7 @@ describe("parsePostForm", () => {
     const bad = parsePostForm(
       form({
         title: "A",
-        category: "signos",
+        category: "luas",
         content: doc(),
         intent: "draft",
       }),
