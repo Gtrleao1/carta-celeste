@@ -12,39 +12,46 @@ import { purchasePath } from "./purchase-path";
  * testar sem rede; a Server Action só liga as dependências reais.
  *
  * Ordem: valida tudo → limite de tentativas → produto existe → cria a conta →
- * guarda o perfil → segue. O perfil só é guardado para conta recém-criada: se o
- * e-mail já tem conta, nada é gravado (ninguém escreve na conta de outra pessoa).
+ * guarda o perfil → abre o pedido → vai direto ao pagamento. O perfil só é
+ * guardado para conta recém-criada: se o e-mail já tem conta, nada é gravado
+ * (ninguém escreve na conta de outra pessoa).
+ *
+ * Decisão do dono (2026-12-10): a conta fica ativa na hora, sem confirmar o
+ * e-mail antes de pagar. Quem cria a conta já sai daqui logado.
  */
 
 export type StartPurchaseDeps = {
   underRateLimit(): Promise<boolean>;
   productExists(slug: string): Promise<boolean>;
-  signUp(args: {
-    email: string;
-    password: string;
-    fullName: string;
-    /** Para onde o link de confirmação do e-mail leva. */
-    next: string;
-  }): Promise<{
+  /** Cria a conta já ativa e entra nela (a sessão vai nos cookies). */
+  signUp(args: { email: string; password: string; fullName: string }): Promise<{
     data: {
       user: { id: string; identities?: unknown[] | null } | null;
-      session: unknown | null;
+      session: { access_token: string } | null;
     } | null;
     error: { code?: string; message?: string } | null;
   }>;
-  /** Grava o perfil de nascimento da conta nova. `false` se não conseguiu. */
-  saveProfile(userId: string, birth: BirthProfileInput): Promise<boolean>;
+  /** Grava o perfil de nascimento da conta nova. Devolve o id, ou `null`. */
+  saveProfile(userId: string, birth: BirthProfileInput): Promise<string | null>;
+  /**
+   * Abre o pedido (preço sempre do banco) e devolve o endereço do pagamento,
+   * ou `null` se não deu (aí a pessoa segue pela tela de compra).
+   */
+  startCheckout(args: {
+    userId: string;
+    email: string;
+    accessToken: string;
+    profileId: string;
+    slug: string;
+  }): Promise<string | null>;
 };
-
-export type StartPurchaseOutcome =
-  { state: FormState } | { redirectTo: string };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,60}$/;
 
 export async function runStartPurchase(
   deps: StartPurchaseDeps,
   formData: FormData,
-): Promise<StartPurchaseOutcome> {
+): Promise<{ state: FormState }> {
   const get = (k: string) => formData.get(k);
   const slug = get("product_slug")?.toString() ?? "";
 
@@ -98,12 +105,10 @@ export async function runStartPurchase(
     return { state: { error: "Este mapa não está disponível agora." } };
   }
 
-  const next = purchasePath(slug);
   const { data, error } = await deps.signUp({
     email: account.data.email,
     password: account.data.password,
     fullName: account.data.full_name,
-    next,
   });
 
   // E-mail que já tem conta: não grava nada; oferece entrar ou criar nova senha.
@@ -130,16 +135,33 @@ export async function runStartPurchase(
     };
   }
 
-  // Se não gravar, a compra segue: a tela seguinte pede os dados de novo.
-  await deps.saveProfile(userId, birth.data);
+  const session = data?.session;
+  if (!session) {
+    // A conta existe, mas não deu para entrar nela automaticamente.
+    return {
+      state: {
+        error:
+          "Sua conta foi criada. Entre com o seu e-mail e a senha que acabou de criar para seguir para o pagamento.",
+      },
+    };
+  }
 
-  if (data?.session) return { redirectTo: next };
+  // Se o perfil não gravar, a compra segue: a tela seguinte pede os dados de novo.
+  const profileId = await deps.saveProfile(userId, birth.data);
+  const paymentUrl = profileId
+    ? await deps.startCheckout({
+        userId,
+        email: account.data.email,
+        accessToken: session.access_token,
+        profileId,
+        slug,
+      })
+    : null;
 
-  // Com confirmação de e-mail ligada não há sessão até o clique no link.
   return {
     state: {
-      message: `Quase lá! Enviamos um link de confirmação para ${account.data.email}. Abra-o para ativar sua conta e seguir para o pagamento, com os seus dados já preenchidos (confira também o spam).`,
-      pendingEmail: account.data.email,
+      accountCreated: true,
+      redirectTo: paymentUrl ?? purchasePath(slug),
     },
   };
 }

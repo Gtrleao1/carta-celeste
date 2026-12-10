@@ -29,25 +29,29 @@ beforeEach(() => {
     underRateLimit: vi.fn(async () => true),
     productExists: vi.fn(async () => true),
     signUp: vi.fn(async () => ({
-      data: { user: { id: "u1", identities: [{}] }, session: null },
+      data: {
+        user: { id: "u1", identities: [{}] },
+        session: { access_token: "tok" },
+      },
       error: null,
     })),
-    saveProfile: vi.fn(async () => true),
+    saveProfile: vi.fn(async (): Promise<string | null> => "p1"),
+    startCheckout: vi.fn(
+      async (): Promise<string | null> => "/pedido/o1/pagar",
+    ),
   };
 });
 
 describe("compra pela home", () => {
-  it("cria a conta, guarda o perfil e pede a confirmação do e-mail", async () => {
+  it("cria a conta já ativa, guarda o perfil e vai direto ao pagamento", async () => {
     const r = await runStartPurchase(deps, form());
-    expect(r).toHaveProperty("state.message");
-    expect("state" in r && r.state.message).toContain("maria@exemplo.com.br");
-    // permite reenviar o e-mail ou corrigir o endereço
-    expect("state" in r && r.state.pendingEmail).toBe("maria@exemplo.com.br");
+    expect(r).toEqual({
+      state: { accountCreated: true, redirectTo: "/pedido/o1/pagar" },
+    });
     expect(deps.signUp).toHaveBeenCalledWith({
       email: "maria@exemplo.com.br",
       password: "senha-forte-123",
       fullName: "Maria da Silva",
-      next: purchasePath("mapa-astral-completo"),
     });
     expect(deps.saveProfile).toHaveBeenCalledTimes(1);
     const [userId, birth] = vi.mocked(deps.saveProfile).mock.calls[0];
@@ -59,17 +63,34 @@ describe("compra pela home", () => {
       birth_time: "14:30",
       city: { mode: "db", city_id: 42 },
     });
+    expect(deps.startCheckout).toHaveBeenCalledWith({
+      userId: "u1",
+      email: "maria@exemplo.com.br",
+      accessToken: "tok",
+      profileId: "p1",
+      slug: "mapa-astral-completo",
+    });
   });
 
-  it("com sessão (confirmação desligada) vai direto à confirmação do pedido", async () => {
+  it("se não der para abrir o pedido, segue pela tela de compra", async () => {
+    vi.mocked(deps.startCheckout).mockResolvedValue(null);
+    const r = await runStartPurchase(deps, form());
+    expect(r).toEqual({
+      state: {
+        accountCreated: true,
+        redirectTo: purchasePath("mapa-astral-completo"),
+      },
+    });
+  });
+
+  it("conta criada sem sessão: pede para entrar, sem abrir pedido", async () => {
     vi.mocked(deps.signUp).mockResolvedValue({
-      data: { user: { id: "u1", identities: [{}] }, session: { ok: 1 } },
+      data: { user: { id: "u1", identities: [{}] }, session: null },
       error: null,
     });
     const r = await runStartPurchase(deps, form());
-    expect(r).toEqual({
-      redirectTo: "/comprar/mapa-astral-completo?confirmar=1",
-    });
+    expect(r.state.error).toMatch(/Entre com o seu e-mail/);
+    expect(deps.startCheckout).not.toHaveBeenCalled();
   });
 
   it("e-mail que já tem conta: não grava nada e oferece entrar", async () => {
@@ -90,7 +111,7 @@ describe("compra pela home", () => {
       error: { code: "user_already_exists" },
     });
     const r = await runStartPurchase(deps, form());
-    expect("state" in r && r.state.existingAccountEmail).toBeTruthy();
+    expect(r.state.existingAccountEmail).toBeTruthy();
     expect(deps.saveProfile).not.toHaveBeenCalled();
   });
 
@@ -126,7 +147,7 @@ describe("compra pela home", () => {
 
   it("exige a hora de nascimento", async () => {
     const r = await runStartPurchase(deps, form({ birth_time: null }));
-    expect("state" in r && r.state.fieldErrors?.birth_time).toBeTruthy();
+    expect(r.state.fieldErrors?.birth_time).toBeTruthy();
     expect(deps.signUp).not.toHaveBeenCalled();
     expect(deps.saveProfile).not.toHaveBeenCalled();
   });
@@ -134,7 +155,7 @@ describe("compra pela home", () => {
   it("respeita o limite de tentativas", async () => {
     vi.mocked(deps.underRateLimit).mockResolvedValue(false);
     const r = await runStartPurchase(deps, form());
-    expect("state" in r && r.state.error).toMatch(/Muitas tentativas/);
+    expect(r.state.error).toMatch(/Muitas tentativas/);
     expect(deps.signUp).not.toHaveBeenCalled();
   });
 
@@ -142,7 +163,7 @@ describe("compra pela home", () => {
     "recusa produto de endereço inválido (%j)",
     async (slug) => {
       const r = await runStartPurchase(deps, form({ product_slug: slug }));
-      expect("state" in r && r.state.error).toMatch(/não está disponível/);
+      expect(r.state.error).toMatch(/não está disponível/);
       expect(deps.signUp).not.toHaveBeenCalled();
     },
   );
@@ -150,7 +171,7 @@ describe("compra pela home", () => {
   it("recusa produto que não existe ou está inativo", async () => {
     vi.mocked(deps.productExists).mockResolvedValue(false);
     const r = await runStartPurchase(deps, form());
-    expect("state" in r && r.state.error).toMatch(/não está disponível/);
+    expect(r.state.error).toMatch(/não está disponível/);
     expect(deps.signUp).not.toHaveBeenCalled();
   });
 
@@ -160,13 +181,14 @@ describe("compra pela home", () => {
       error: { code: "over_email_send_rate_limit" },
     });
     const r = await runStartPurchase(deps, form());
-    expect("state" in r && r.state.error).toMatch(/Muitos e-mails/);
+    expect(r.state.error).toMatch(/Muitos e-mails/);
     expect(deps.saveProfile).not.toHaveBeenCalled();
   });
 
   it("se o perfil não gravar, a compra segue (a próxima tela pede de novo)", async () => {
-    vi.mocked(deps.saveProfile).mockResolvedValue(false);
+    vi.mocked(deps.saveProfile).mockResolvedValue(null);
     const r = await runStartPurchase(deps, form());
-    expect("state" in r && r.state.message).toBeTruthy();
+    expect(r.state.redirectTo).toBe(purchasePath("mapa-astral-completo"));
+    expect(deps.startCheckout).not.toHaveBeenCalled();
   });
 });

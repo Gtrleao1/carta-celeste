@@ -43,7 +43,7 @@ export default async function CadastroPage({
             <CardTitle className="text-xl">Peça o seu mapa</CardTitle>
             <CardDescription>
               Crie a sua conta e informe os dados de nascimento de uma vez. Leva
-              menos de um minuto; você confere tudo e paga na etapa seguinte.
+              menos de um minuto, e a tela seguinte já é a do pagamento.
             </CardDescription>
           </CardHeader>
           <CardContent>

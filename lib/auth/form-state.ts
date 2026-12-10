@@ -11,6 +11,10 @@ export type FormState = {
   existingAccountEmail?: string;
   /** No cadastro: conta criada, falta confirmar o e-mail (permite reenviar ou corrigir). */
   pendingEmail?: string;
+  /** Na compra pela home: conta criada e já logada; o navegador segue para cá. */
+  redirectTo?: string;
+  /** A conta foi criada agora (para avisar Meta e Google, sem dados da pessoa). */
+  accountCreated?: boolean;
 };
 
 /** Converte os erros do Zod em erros por campo. */

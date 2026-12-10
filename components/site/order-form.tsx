@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 
 import { startPurchase } from "@/app/(site)/actions";
@@ -95,15 +96,35 @@ export function OrderForm({
   const [accepted, setAccepted] = useState(false);
   const termsError = state.fieldErrors?.accepted_terms;
 
-  // Conta criada: o aviso de confirmar o e-mail toma o lugar do formulário (que
+  // Aviso de confirmar o e-mail (hoje a compra não pede mais; fica como reserva):
+  // toma o lugar do formulário (que
   // continua montado, só escondido, para "Corrigir o e-mail" não perder o que
   // a pessoa digitou). Uma nova resposta do servidor volta a mostrar o formulário.
   const [editedFor, setEditedFor] = useState<FormState | null>(null);
   const showNotice = Boolean(state.pendingEmail) && editedFor !== state;
-  useTrackSignUp(Boolean(state.pendingEmail));
+  useTrackSignUp(Boolean(state.pendingEmail || state.accountCreated));
+
+  // Conta criada e já logada: segue direto para o pagamento. O formulário some
+  // para ninguém enviar de novo enquanto a próxima tela carrega.
+  const router = useRouter();
+  const leaving = Boolean(state.redirectTo);
+  useEffect(() => {
+    const to = state.redirectTo;
+    if (!to) return;
+    if (to.startsWith("/")) router.push(to);
+    else window.location.assign(to);
+  }, [state.redirectTo, router]);
 
   return (
     <div className="grid gap-4">
+      {leaving && (
+        <p
+          role="status"
+          className="bg-card border-border rounded-xl border p-5 text-base"
+        >
+          Conta criada! Abrindo o pagamento…
+        </p>
+      )}
       {showNotice && state.pendingEmail && (
         <ConfirmEmailNotice
           email={state.pendingEmail}
@@ -129,7 +150,7 @@ export function OrderForm({
           }
         }}
         className={cn(
-          showNotice ? "hidden" : "grid gap-4",
+          showNotice || leaving ? "hidden" : "grid gap-4",
           stepped && "lg:gap-3",
         )}
         noValidate
@@ -205,7 +226,7 @@ export function OrderForm({
             type="email"
             autoComplete="email"
             inputMode="email"
-            hint="É por ele que você entra e recebe o aviso do mapa."
+            hint="Confira se está certo: é para este e-mail que enviamos a confirmação do pagamento e o aviso de que o seu mapa está pronto."
             required
             state={state}
           />
@@ -273,7 +294,7 @@ export function OrderForm({
             )}
           </SubmitButton>
           <p className="text-muted-foreground text-center text-xs">
-            Você confere os dados e paga na próxima etapa. Já tem conta?{" "}
+            Na próxima tela você paga com cartão, Pix ou boleto. Já tem conta?{" "}
             <SignInLink slug={slug} />
           </p>
         </div>
