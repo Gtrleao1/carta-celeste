@@ -69,7 +69,13 @@ export function PaymentBrick({
         bankTransfer: "all" as const,
         maxInstallments: 12,
       },
-      visual: { style: { theme } },
+      // Os campos do cartão já vêm abertos (pedido do dono): é o meio mais usado
+      // e a pessoa não precisa descobrir que tem de tocar nele. Pix e boleto
+      // continuam na lista.
+      visual: {
+        style: { theme },
+        defaultPaymentOption: { creditCardForm: true },
+      },
     }),
     [theme],
   );

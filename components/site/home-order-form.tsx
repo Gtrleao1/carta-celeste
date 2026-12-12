@@ -38,15 +38,19 @@ function useNearScreen<T extends Element>() {
 
 /**
  * Formulário de compra da home, ao lado do preço: nome, nascimento, e-mail e
- * senha (no computador, em dois passos). Cria a conta e guarda os dados de nascimento; o pagamento é
- * a etapa seguinte (`/comprar/<produto>?confirmar=1`). Quem já está logado vê só
+ * senha (no computador, em dois passos). Cria a conta, guarda os dados de nascimento e leva direto
+ * ao pagamento. Quem já está logado vê só
  * o botão, que leva direto à compra com os perfis já salvos.
  */
 export function HomeOrderForm({ slug }: Props) {
   const logged = useLoggedIn();
   const [ref, near] = useNearScreen<HTMLDivElement>();
+  // Depois do envio o formulário fica na tela mesmo "logado": criar a conta já
+  // cria o cookie de sessão, e trocá-lo pelo botão aqui desmontaria o
+  // formulário antes de ele levar a pessoa ao pagamento.
+  const [sent, setSent] = useState(false);
 
-  if (logged) {
+  if (logged && !sent) {
     return (
       <Link
         href={`/comprar/${slug}`}
@@ -59,7 +63,11 @@ export function HomeOrderForm({ slug }: Props) {
 
   return (
     // A altura reservada evita que o que vem depois "pule" quando o formulário aparece.
-    <div ref={ref} className="min-h-[720px] sm:min-h-[760px] lg:min-h-[470px]">
+    <div
+      ref={ref}
+      onSubmitCapture={() => setSent(true)}
+      className="min-h-[720px] sm:min-h-[760px] lg:min-h-[470px]"
+    >
       {near ? (
         <OrderForm slug={slug} stepped />
       ) : (
