@@ -289,10 +289,10 @@ export function OrderStatus({
         )}
         {(view === "cancelled" || view === "refunded") && (
           <Link
-            href={`/mapa/${productSlug}`}
+            href={`/comprar/${productSlug}`}
             className={buttonVariants({ size: "lg" }) + " h-12 text-base"}
           >
-            Ver o mapa
+            Pedir o mapa de novo
           </Link>
         )}
         <Link

@@ -2,7 +2,6 @@ import type { MetadataRoute } from "next";
 
 import { categoryPath, indexableCategories } from "@/lib/blog/categories";
 import { getPublishedPosts } from "@/lib/blog/queries";
-import { getActiveProducts } from "@/lib/products";
 import { SITE_URL } from "@/lib/site-origin";
 
 // Montado a cada pedido: com cache por tempo, o arquivo publicado ficou preso
@@ -13,10 +12,7 @@ export const dynamic = "force-dynamic";
 const base = () => SITE_URL;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [products, posts] = await Promise.all([
-    getActiveProducts(),
-    getPublishedPosts(),
-  ]);
+  const posts = await getPublishedPosts();
   const url = base();
 
   return [
@@ -32,11 +28,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${url}${categoryPath(c.slug)}`,
       changeFrequency: "weekly" as const,
       priority: 0.5,
-    })),
-    ...products.map((p) => ({
-      url: `${url}/mapa/${p.slug}`,
-      changeFrequency: "weekly" as const,
-      priority: 0.9,
     })),
     { url: `${url}/termos`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${url}/privacidade`, changeFrequency: "yearly", priority: 0.2 },

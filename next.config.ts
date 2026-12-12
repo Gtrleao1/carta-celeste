@@ -19,6 +19,11 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/mapas/**": ["./app/fonts/pdf/**/*"],
   },
+  // A página de detalhes do mapa saiu (decisão do dono): os endereços antigos,
+  // em buscadores e textos do blog, levam à seção de compra da home.
+  async redirects() {
+    return [{ source: "/mapa/:slug", destination: "/#mapas", permanent: true }];
+  },
   async headers() {
     return [
       {

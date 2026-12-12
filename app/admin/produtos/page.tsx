@@ -52,7 +52,7 @@ export default async function AdminProductsPage({
                 {p.name}
               </Link>
               <p className="text-muted-foreground text-sm">
-                /mapa/{p.slug} · {formatBRL(p.price_cents)} ·{" "}
+                /comprar/{p.slug} · {formatBRL(p.price_cents)} ·{" "}
                 {(p.section_titles as unknown[]).length} seções
                 {p.age_restricted ? " · 18+" : ""}
               </p>

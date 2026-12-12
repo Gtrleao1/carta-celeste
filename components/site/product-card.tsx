@@ -49,7 +49,7 @@ export function ProductCard({ product }: { product: Product }) {
             </p>
           </div>
           <Link
-            href={`/mapa/${product.slug}`}
+            href={`/comprar/${product.slug}`}
             className={buttonVariants({ size: "lg" }) + " h-11 text-base"}
           >
             Quero meu {product.name}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AnchorLink } from "@/components/site/anchor-link";
 import { CookiePreferencesButton } from "@/components/tracking/cookie-preferences-button";
 import { DISCLAIMER, SITE } from "@/lib/site-config";
 
@@ -17,9 +18,9 @@ export function SiteFooter({
             {SITE.name}
           </p>
           <nav aria-label="Rodapé" className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/#mapas" className="hover:underline">
+            <AnchorLink href="/#mapas" className="hover:underline">
               Seu mapa
-            </Link>
+            </AnchorLink>
             <Link href="/blog" className="hover:underline">
               Blog
             </Link>

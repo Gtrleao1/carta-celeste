@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
 
+import { AnchorLink } from "@/components/site/anchor-link";
 import { SkyWheel } from "@/components/chart/sky-wheel";
 import { BeyondSign } from "@/components/site/beyond-sign";
 import { ReaderPreviewSection } from "@/components/site/reader-preview-section";
@@ -58,15 +58,15 @@ export default async function Home() {
             age do seu jeito.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link
+            <AnchorLink
               href="#mapas"
               className={
                 buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"
               }
             >
               {CTA}
-            </Link>
-            <Link
+            </AnchorLink>
+            <AnchorLink
               href="#mandala"
               className={
                 buttonVariants({ size: "lg", variant: "outline" }) +
@@ -74,7 +74,7 @@ export default async function Home() {
               }
             >
               Ver como é por dentro
-            </Link>
+            </AnchorLink>
           </div>
         </div>
         {/*
@@ -88,18 +88,19 @@ export default async function Home() {
       </section>
 
       {/* 2. Muito além do seu signo solar */}
-      <div className={DEFER}>
+      <div data-defer className={DEFER}>
         <BeyondSign buyHref="#mapas" />
       </div>
 
       {/* 3. A mandala interativa */}
-      <div className={DEFER}>
+      <div data-defer className={DEFER}>
         <ReaderPreviewSection buyHref="#mapas" />
       </div>
 
       {/* 4. Vitrine: a Carta Celeste completa */}
       <section
         id="mapas"
+        data-defer
         aria-labelledby="titulo-mapas"
         // Com um mapa só, no computador a seção cabe em uma tela.
         className={`mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-14 ${single ? "lg:scroll-mt-16 lg:py-3" : ""} ${DEFER}`}
@@ -156,12 +157,13 @@ export default async function Home() {
       )}
 
       {/* 5. Os dez planetas em órbita */}
-      <div className={DEFER}>
+      <div data-defer className={DEFER}>
         <PlanetOrbit />
       </div>
 
       {/* 6. Chamada final */}
       <section
+        data-defer
         aria-labelledby="titulo-final"
         className={`mx-auto w-full max-w-3xl px-4 pt-6 pb-16 text-center ${DEFER}`}
       >
@@ -176,12 +178,12 @@ export default async function Home() {
           que age do seu jeito.
         </p>
         <div className="mt-8">
-          <Link
+          <AnchorLink
             href="#mapas"
             className={buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"}
           >
             {CTA}
-          </Link>
+          </AnchorLink>
         </div>
         {price && (
           <p className="text-muted-foreground mt-3 text-sm">

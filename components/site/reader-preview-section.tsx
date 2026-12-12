@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import Link from "next/link";
-
+import { AnchorLink } from "@/components/site/anchor-link";
 import { ChartWheel } from "@/components/chart/chart-wheel";
 import { MiniMarkdown } from "@/components/site/mini-markdown";
 import { ReaderPreview } from "@/components/site/reader-preview";
@@ -108,12 +107,12 @@ export function ReaderPreviewSection({ buyHref }: { buyHref: string }) {
         }
       />
       <div className="mt-8 flex justify-center">
-        <Link
+        <AnchorLink
           href={buyHref}
           className={buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"}
         >
           {CTA_LABEL}
-        </Link>
+        </AnchorLink>
       </div>
     </section>
   );

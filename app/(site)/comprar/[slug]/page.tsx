@@ -51,7 +51,7 @@ export default async function ComprarPage({
     <div className="mx-auto grid w-full max-w-2xl gap-8 px-4 py-10">
       <header className="grid gap-2">
         <Link
-          href={`/mapa/${product.slug}`}
+          href="/#mapas"
           className="text-muted-foreground hover:text-foreground w-fit text-sm underline underline-offset-4"
         >
           ← {product.name}

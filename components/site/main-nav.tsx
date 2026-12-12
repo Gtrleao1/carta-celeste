@@ -1,10 +1,10 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { AnchorLink } from "@/components/site/anchor-link";
 import { AuthLink } from "@/components/site/auth-link";
 import { ThemeToggle } from "@/components/site/theme-toggle";
 import { useLoggedIn } from "@/components/site/use-logged-in";
@@ -70,7 +70,7 @@ export function MainNav() {
       {/* Telas médias e grandes */}
       <div className="hidden items-center gap-1 md:flex">
         {items.map((item) => (
-          <Link
+          <AnchorLink
             key={item.label}
             href={item.href}
             aria-current={isCurrent(item) ? "page" : undefined}
@@ -81,7 +81,7 @@ export function MainNav() {
             }
           >
             {item.label}
-          </Link>
+          </AnchorLink>
         ))}
         <AuthLink />
       </div>
@@ -110,7 +110,7 @@ export function MainNav() {
           className="bg-background border-border absolute inset-x-0 top-16 z-40 grid max-h-[calc(100dvh-4rem)] gap-2 overflow-y-auto border-b px-4 py-4 shadow-lg md:hidden"
         >
           {items.map((item) => (
-            <Link
+            <AnchorLink
               key={item.label}
               href={item.href}
               onClick={close}
@@ -122,7 +122,7 @@ export function MainNav() {
               }
             >
               {item.label}
-            </Link>
+            </AnchorLink>
           ))}
           <AuthLink className="h-12 text-base" onNavigate={close} stacked />
         </div>

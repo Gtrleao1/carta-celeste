@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { AnchorLink } from "@/components/site/anchor-link";
 import { buttonVariants } from "@/components/ui/button";
 import { CTA_LABEL } from "@/lib/site-config";
 
@@ -130,12 +130,12 @@ export function BeyondSign({ buyHref }: { buyHref: string }) {
         entender de astrologia.
       </p>
       <div className="mt-6 flex justify-center">
-        <Link
+        <AnchorLink
           href={buyHref}
           className={buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"}
         >
           {CTA_LABEL}
-        </Link>
+        </AnchorLink>
       </div>
     </section>
   );

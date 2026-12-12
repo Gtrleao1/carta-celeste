@@ -135,7 +135,7 @@ export function ProductForm({ initial }: { initial: ProductFormValues }) {
           name="slug"
           label="Endereço (slug)"
           defaultValue={initial.slug}
-          hint="Aparece na URL: /mapa/seu-endereco. Só letras minúsculas, números e hífens."
+          hint="Aparece na URL de compra: /comprar/seu-endereco. Só letras minúsculas, números e hífens."
           autoCapitalize="none"
           state={state}
         />

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { HomeOrderForm } from "@/components/site/home-order-form";
+import { TrackViewContent } from "@/components/tracking/track-view";
 import { formatBRL } from "@/lib/format";
 import type { Product } from "@/lib/products";
 import { DISCLAIMER } from "@/lib/site-config";
@@ -30,17 +30,6 @@ function Benefits({ className }: { className: string }) {
   );
 }
 
-function DetailsLink({ slug, className }: { slug: string; className: string }) {
-  return (
-    <Link
-      href={`/mapa/${slug}`}
-      className={`text-muted-foreground hover:text-foreground text-sm underline underline-offset-4 ${className}`}
-    >
-      Ver exemplo e mais detalhes
-    </Link>
-  );
-}
-
 /**
  * Vitrine para quando o site vende um único mapa: o produto ocupa a seção
  * inteira, com o que vem nele, o preço e o botão de compra. Com mais de um
@@ -54,6 +43,14 @@ export function FeaturedProduct({ product }: { product: Product }) {
   const parts = product.sections.length;
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-3">
+      <TrackViewContent
+        value={product.price_cents / 100}
+        item={{
+          item_id: product.id,
+          item_name: product.name,
+          price: product.price_cents / 100,
+        }}
+      />
       <h2 id="titulo-mapas" className="text-4xl font-semibold">
         Sua Carta Celeste completa
       </h2>
@@ -69,7 +66,6 @@ export function FeaturedProduct({ product }: { product: Product }) {
         </div>
         <Benefits className="grid lg:hidden" />
         <HomeOrderForm slug={product.slug} />
-        <DetailsLink slug={product.slug} className="text-center lg:hidden" />
         <p className="text-muted-foreground text-xs lg:hidden">{DISCLAIMER}</p>
       </aside>
 
@@ -139,10 +135,9 @@ export function FeaturedProduct({ product }: { product: Product }) {
         )}
 
         <Benefits className="hidden grid-cols-2 gap-x-5 gap-y-1 text-[0.8125rem] leading-snug lg:grid" />
-        <div className="hidden gap-2 lg:grid">
-          <DetailsLink slug={product.slug} className="w-fit" />
-          <p className="text-muted-foreground text-xs">{DISCLAIMER}</p>
-        </div>
+        <p className="text-muted-foreground hidden text-xs lg:block">
+          {DISCLAIMER}
+        </p>
       </div>
     </div>
   );

@@ -17,12 +17,9 @@ import { resendServerPurchase } from "@/lib/tracking/send";
 
 const uuid = z.string().uuid();
 
-/** Páginas públicas que mostram produtos (estáticas, com revalidação de 5 min). */
-function revalidateStorefront(...slugs: (string | null | undefined)[]) {
+/** A home mostra os produtos (estática, com revalidação de 5 min). */
+function revalidateStorefront() {
   revalidatePath("/");
-  for (const slug of new Set(slugs)) {
-    if (slug) revalidatePath(`/mapa/${slug}`);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -72,14 +69,13 @@ export async function saveProduct(
       .select("id")
       .single();
     if (error) return productError(error);
-    revalidateStorefront(rest.slug);
+    revalidateStorefront();
     redirect(`/admin/produtos/${data.id}?criado=1`);
   }
 
-  // O slug antigo também precisa sair do cache se mudou.
   const { data: before } = await admin
     .from("products")
-    .select("slug")
+    .select("id")
     .eq("id", id.data)
     .maybeSingle();
   if (!before) return { error: "Produto não encontrado." };
@@ -87,7 +83,7 @@ export async function saveProduct(
   const { error } = await admin.from("products").update(row).eq("id", id.data);
   if (error) return productError(error);
 
-  revalidateStorefront(rest.slug, before.slug);
+  revalidateStorefront();
   revalidatePath("/admin/produtos");
   return {
     message:
@@ -111,12 +107,6 @@ export async function deleteProduct(formData: FormData) {
   if (!id.success) redirect("/admin/produtos");
 
   const admin = createAdminClient();
-  const { data: product } = await admin
-    .from("products")
-    .select("slug")
-    .eq("id", id.data)
-    .maybeSingle();
-
   const { error } = await admin.from("products").delete().eq("id", id.data);
   if (error) {
     // 23503: há pedidos deste produto (FK `on delete restrict`). Só dá para desativar.
@@ -125,7 +115,7 @@ export async function deleteProduct(formData: FormData) {
     );
   }
 
-  revalidateStorefront(product?.slug);
+  revalidateStorefront();
   redirect("/admin/produtos?apagado=1");
 }
 
