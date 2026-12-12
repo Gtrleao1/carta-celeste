@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { ScrollToHash } from "@/components/site/scroll-to-hash";
 import { AnchorLink } from "@/components/site/anchor-link";
 import { SkyWheel } from "@/components/chart/sky-wheel";
 import { BeyondSign } from "@/components/site/beyond-sign";
@@ -86,6 +87,8 @@ export default async function Home() {
           <SkyWheel />
         </div>
       </section>
+
+      <ScrollToHash />
 
       {/* 2. Muito além do seu signo solar */}
       <div data-defer className={DEFER}>

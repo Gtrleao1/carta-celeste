@@ -19,7 +19,7 @@ const BLOG: Item = { href: "/blog", label: "Blog", section: "/blog" };
 
 /** Visitante: o menu vende. */
 const VISITOR: Item[] = [
-  { href: "/comprar", label: "Receber minha carta", button: true },
+  { href: "/#mapas", label: "Receber minha carta", button: true },
   BLOG,
 ];
 
@@ -54,13 +54,9 @@ export function MainNav() {
     setOpen(false);
   }, [pathname]);
 
-  // Na home, o botão do visitante leva ao formulário da própria página, sem
-  // passar pela tela de entrar.
-  const items = logged
-    ? CUSTOMER
-    : VISITOR.map((item) =>
-        item.button && pathname === "/" ? { ...item, href: "/#mapas" } : item,
-      );
+  // O botão do visitante leva sempre ao formulário da home, nunca à tela de
+  // entrar (`/comprar` é área protegida).
+  const items = logged ? CUSTOMER : VISITOR;
   const isCurrent = (item: Item) =>
     !!item.section &&
     (pathname === item.section || pathname.startsWith(`${item.section}/`));

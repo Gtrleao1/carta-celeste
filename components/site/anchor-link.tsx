@@ -4,18 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ComponentProps, MouseEvent } from "react";
 
-type Props = ComponentProps<"a"> & { href: string };
+import { renderDeferred } from "@/components/site/render-deferred";
 
-/**
- * A home adia o desenho das seções de baixo (`content-visibility`) e só estima a
- * altura delas, então a rolagem para um trecho parava antes ou depois do alvo.
- * No clique, desenha todas de vez, antes de o navegador calcular o destino.
- */
-function renderDeferred() {
-  for (const el of document.querySelectorAll<HTMLElement>("[data-defer]")) {
-    el.style.contentVisibility = "visible";
-  }
-}
+type Props = ComponentProps<"a"> & { href: string };
 
 /**
  * Link para um trecho de página. Na própria página é um `<a>` comum: o `Link`

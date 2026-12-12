@@ -159,7 +159,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
           você nasceu, e fica pronta em poucos minutos.
         </p>
         <Link
-          href="/comprar"
+          href="/#mapas"
           className={buttonVariants({ size: "lg" }) + " h-12 w-fit text-base"}
         >
           Receber minha carta
