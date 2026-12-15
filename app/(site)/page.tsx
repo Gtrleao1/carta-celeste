@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { HomeBlog } from "@/components/site/home-blog";
 import { HeroScene } from "@/components/site/hero-scene";
 import { ScrollToHash } from "@/components/site/scroll-to-hash";
 import { AnchorLink } from "@/components/site/anchor-link";
@@ -12,6 +13,7 @@ import { IntroSplash } from "@/components/site/intro-splash";
 import { PlanetOrbit } from "@/components/site/planet-orbit";
 import { ProductCard } from "@/components/site/product-card";
 import { buttonVariants } from "@/components/ui/button";
+import { getLatestPosts } from "@/lib/blog/queries";
 import { formatBRL } from "@/lib/format";
 import { getActiveProducts } from "@/lib/products";
 import { CTA_LABEL, TESTIMONIALS } from "@/lib/site-config";
@@ -26,7 +28,10 @@ const CTA = CTA_LABEL;
 const DEFER = "[content-visibility:auto] [contain-intrinsic-size:auto_900px]";
 
 export default async function Home() {
-  const products = await getActiveProducts();
+  const [products, latestPosts] = await Promise.all([
+    getActiveProducts(),
+    getLatestPosts(3),
+  ]);
   const lowestPrice = products.length
     ? Math.min(...products.map((p) => p.price_cents))
     : null;
@@ -168,7 +173,12 @@ export default async function Home() {
         <PlanetOrbit />
       </div>
 
-      {/* 6. Chamada final */}
+      {/* 6. Últimos textos do blog (some se não houver nenhum publicado) */}
+      <div data-defer className={DEFER}>
+        <HomeBlog posts={latestPosts} />
+      </div>
+
+      {/* 7. Chamada final */}
       <section
         data-defer
         aria-labelledby="titulo-final"

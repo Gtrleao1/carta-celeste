@@ -1,9 +1,9 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
-/* Celular deitado (a mesma consulta está em `lib/reader/sideways.ts`). */
+/* Celular deitado (a mesma consulta estÃ¡ em `lib/reader/sideways.ts`). */
 @custom-variant deitado {
   @media screen and (orientation: landscape) and (width < 64rem) and (height < 40rem) {
     @slot;
@@ -46,7 +46,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Identidade visual do PRD: astrolábio de latão sob o céu noturno. */
+/* Identidade visual do PRD: astrolÃ¡bio de latÃ£o sob o cÃ©u noturno. */
 
 /* Tema claro */
 :root {
@@ -56,7 +56,7 @@
   --card-foreground: #1b1f45;
   --popover: #ffffff;
   --popover-foreground: #1b1f45;
-  --primary: #8c6820; /* latão */
+  --primary: #8c6820; /* latÃ£o */
   --primary-foreground: #ffffff;
   --secondary: #e0e3f0;
   --secondary-foreground: #1b1f45;
@@ -75,8 +75,8 @@
   --radius: 0.625rem;
 }
 
-/* Tema escuro (padrão) */
-/* Novo visual (KV "Botica do Navegante Celeste"): tinta, índigo, latão e pergaminho. */
+/* Tema escuro (padrÃ£o) */
+/* Novo visual (KV "Botica do Navegante Celeste"): tinta, Ã­ndigo, latÃ£o e pergaminho. */
 .dark {
   --background: #0e1230; /* tinta */
   --foreground: #eadfc4; /* pergaminho */
@@ -84,9 +84,9 @@
   --card-foreground: #eadfc4;
   --popover: #171c4a;
   --popover-foreground: #eadfc4;
-  --primary: #d9b26a; /* latão */
+  --primary: #d9b26a; /* latÃ£o */
   --primary-foreground: #0e1230;
-  --secondary: #1d2568; /* índigo */
+  --secondary: #1d2568; /* Ã­ndigo */
   --secondary-foreground: #f3ebd6;
   --muted: #1d2568;
   --muted-foreground: #c3c6e0;
@@ -129,7 +129,7 @@
   }
 }
 
-/* Roda do mapa: animação de entrada (desligada com prefers-reduced-motion). */
+/* Roda do mapa: animaÃ§Ã£o de entrada (desligada com prefers-reduced-motion). */
 @keyframes wheel-fade {
   from {
     opacity: 0;
@@ -139,8 +139,8 @@
   }
 }
 /*
- * Só fades curtos, em poucos grupos grandes: cada elemento animado vira uma
- * camada própria, e dezenas delas pesam na pintura (principalmente sem GPU).
+ * SÃ³ fades curtos, em poucos grupos grandes: cada elemento animado vira uma
+ * camada prÃ³pria, e dezenas delas pesam na pintura (principalmente sem GPU).
  */
 .wheel-animated .wheel-fade {
   animation: wheel-fade 0.9s ease-out both;
@@ -152,7 +152,7 @@
   }
 }
 
-/* Prévia da home: o texto do capítulo novo aparece com um fade curto. */
+/* PrÃ©via da home: o texto do capÃ­tulo novo aparece com um fade curto. */
 .preview-fade {
   animation: wheel-fade 0.5s ease-out both;
 }
@@ -163,9 +163,9 @@
 }
 
 /*
- * Roda do leitor: com uma parte do mapa em foco, o que não faz parte dela
- * escurece e o que faz acende. Só opacidade e espessura de linha mudam; nenhuma
- * posição se mexe (o mapa natal é imutável).
+ * Roda do leitor: com uma parte do mapa em foco, o que nÃ£o faz parte dela
+ * escurece e o que faz acende. SÃ³ opacidade e espessura de linha mudam; nenhuma
+ * posiÃ§Ã£o se mexe (o mapa natal Ã© imutÃ¡vel).
  */
 .wheel-focus .wheel-item {
   opacity: 0.22;
@@ -187,7 +187,7 @@
 }
 
 /*
- * Leitor com o celular deitado: o cabeçalho do site rola junto com a página,
+ * Leitor com o celular deitado: o cabeÃ§alho do site rola junto com a pÃ¡gina,
  * para a tela baixa ficar para o menu das partes, a mandala e o texto.
  */
 body:has([data-leitor]) .site-header {
@@ -196,15 +196,15 @@ body:has([data-leitor]) .site-header {
   }
 }
 
-/* Com a mandala ampliada (ou o aviso de girar) aberta, a página não rola. */
+/* Com a mandala ampliada (ou o aviso de girar) aberta, a pÃ¡gina nÃ£o rola. */
 html:has(.mandala-dialog[open]),
 html:has(.rotate-hint[open]) {
   overflow: hidden;
 }
 
 /*
- * Aviso "vire o celular" do leitor: três voltas e para. Sem animação (ou com
- * "reduzir movimento") o desenho fica parado, já deitado.
+ * Aviso "vire o celular" do leitor: trÃªs voltas e para. Sem animaÃ§Ã£o (ou com
+ * "reduzir movimento") o desenho fica parado, jÃ¡ deitado.
  */
 .rotate-hint {
   animation: wheel-fade 0.35s ease-out both;
@@ -264,7 +264,7 @@ html:has(.rotate-hint[open]) {
   }
 }
 
-/* Roda do céu (home): signo e casa acesos do Sol e da Lua. Só opacidade muda. */
+/* Roda do cÃ©u (home): signo e casa acesos do Sol e da Lua. SÃ³ opacidade muda. */
 .wheel-hl {
   opacity: 0;
   transition: opacity 0.7s ease;
@@ -274,10 +274,10 @@ html:has(.rotate-hint[open]) {
 }
 
 /*
- * Constelações de fundo (site e mapa). Os SVGs de `public/constellations/` são
- * só transparência: viram máscara e a cor vem do tema (latão). Decorativas:
- * `aria-hidden`, sem clique e fora da impressão. Ficam atrás do conteúdo
- * (`isolate` no contêiner + z-index negativo).
+ * ConstelaÃ§Ãµes de fundo (site e mapa). Os SVGs de `public/constellations/` sÃ£o
+ * sÃ³ transparÃªncia: viram mÃ¡scara e a cor vem do tema (latÃ£o). Decorativas:
+ * `aria-hidden`, sem clique e fora da impressÃ£o. Ficam atrÃ¡s do conteÃºdo
+ * (`isolate` no contÃªiner + z-index negativo).
  */
 /* Controles nativos (menus das listas, barras de rolagem) seguem o tema do site. */
 :root {
@@ -288,9 +288,9 @@ html:has(.rotate-hint[open]) {
 }
 
 /*
- * Lista aberta dos campos de seleção (dia, mês, hora...): fundo azul do site e
- * texto em latão, como nos textos da home. Sem isto o menu nativo abre branco e
- * as opções herdam a cor apagada do campo ainda sem escolha (difícil de ler).
+ * Lista aberta dos campos de seleÃ§Ã£o (dia, mÃªs, hora...): fundo azul do site e
+ * texto em latÃ£o, como nos textos da home. Sem isto o menu nativo abre branco e
+ * as opÃ§Ãµes herdam a cor apagada do campo ainda sem escolha (difÃ­cil de ler).
  */
 select option,
 select optgroup {
@@ -304,9 +304,9 @@ select option:hover {
 }
 
 /*
- * Opacidade máxima calculada para o texto sobre o ponto mais claro do fundo
- * continuar com contraste AA (4,5:1): o Lighthouse mede o pior pixel, não a
- * média. Se subir estes valores, refaça a medição de acessibilidade.
+ * Opacidade mÃ¡xima calculada para o texto sobre o ponto mais claro do fundo
+ * continuar com contraste AA (4,5:1): o Lighthouse mede o pior pixel, nÃ£o a
+ * mÃ©dia. Se subir estes valores, refaÃ§a a mediÃ§Ã£o de acessibilidade.
  */
 :root {
   --sky-art-opacity: 0.12;
@@ -323,7 +323,7 @@ select option:hover {
   -webkit-mask: var(--art) center / contain no-repeat;
   mask: var(--art) center / contain no-repeat;
 }
-/* Campo de estrelas fixo: só a janela é pintada, não a página inteira. */
+/* Campo de estrelas fixo: sÃ³ a janela Ã© pintada, nÃ£o a pÃ¡gina inteira. */
 .sky-stars {
   pointer-events: none;
   position: fixed;
@@ -342,10 +342,10 @@ select option:hover {
 }
 
 /*
- * Abertura da home: cobre a página por ~1,7 s na primeira visita da sessão.
- * O conteúdo já está carregado por baixo; a abertura some sozinha (CSS), com
- * ou sem JavaScript, e pode ser pulada com clique ou Esc. Não aparece com
- * "reduzir movimento" nem quando a pessoa já a viu nesta sessão
+ * Abertura da home: cobre a pÃ¡gina por ~1,7 s na primeira visita da sessÃ£o.
+ * O conteÃºdo jÃ¡ estÃ¡ carregado por baixo; a abertura some sozinha (CSS), com
+ * ou sem JavaScript, e pode ser pulada com clique ou Esc. NÃ£o aparece com
+ * "reduzir movimento" nem quando a pessoa jÃ¡ a viu nesta sessÃ£o
  * (`html[data-intro="skip"]`, definido antes da pintura por um script curto).
  */
 .intro {
@@ -393,7 +393,7 @@ html[data-intro="skip"] .intro {
   }
 }
 
-/* Impressão: fundo claro, roda em página própria e quebras entre seções. */
+/* ImpressÃ£o: fundo claro, roda em pÃ¡gina prÃ³pria e quebras entre seÃ§Ãµes. */
 @media print {
   :root,
   .dark {
@@ -481,7 +481,7 @@ html[data-intro="skip"] .intro {
 
 /*
  * Novo visual (KV): moldura dupla de botica, cenas pintadas e movimento leve.
- * Só `transform` e `opacity` se mexem (camadas compostas, sem repintar), poucos
+ * SÃ³ `transform` e `opacity` se mexem (camadas compostas, sem repintar), poucos
  * elementos e nada disso roda com "reduzir movimento".
  */
 .kv-frame {
@@ -500,42 +500,38 @@ html[data-intro="skip"] .intro {
 .kv-frame:hover {
   border-color: var(--primary);
 }
+/*
+ * As animaÃ§Ãµes comeÃ§am depois do carregamento (atraso de 6 s) e partem da
+ * posiÃ§Ã£o de repouso, entÃ£o nÃ£o hÃ¡ salto quando entram e nenhuma camada extra
+ * Ã© criada enquanto a pÃ¡gina carrega.
+ */
 @keyframes kv-sway {
-  from {
-    transform: translateX(-1.6%);
-  }
   to {
-    transform: translateX(1.6%);
+    transform: translateX(1.8%);
   }
 }
 @keyframes kv-bob {
-  from {
-    transform: translateY(0) rotate(-1.3deg);
-  }
   to {
     transform: translateY(-1.1%) rotate(1.3deg);
   }
 }
 @keyframes kv-vial {
-  from {
-    transform: translateY(-5px) rotate(-2deg);
-  }
   to {
     transform: translateY(5px) rotate(2deg);
   }
 }
 .kv-sea-a {
-  animation: kv-sway 14s ease-in-out infinite alternate;
+  animation: kv-sway 14s ease-in-out 6s infinite alternate;
 }
 .kv-sea-b {
-  animation: kv-sway 9s ease-in-out infinite alternate-reverse;
+  animation: kv-sway 9s ease-in-out 6s infinite alternate-reverse;
 }
 .kv-ship {
   transform-origin: 50% 88%;
-  animation: kv-bob 5.5s ease-in-out infinite alternate;
+  animation: kv-bob 5.5s ease-in-out 6s infinite alternate;
 }
 .kv-vial {
-  animation: kv-vial 7s ease-in-out infinite alternate;
+  animation: kv-vial 7s ease-in-out 6s infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {
   .kv-sea-a,
@@ -548,5 +544,33 @@ html[data-intro="skip"] .intro {
 @media print {
   .kv-scene {
     display: none !important;
+  }
+}
+
+/* Mar da abertura: versÃ£o pequena no celular, maior a partir do computador. */
+.kv-mar {
+  background: url("/kv/web/mar-m.webp") center / cover no-repeat;
+}
+/* O mar some no cÃ©u com um gradiente comum (mÃ¡scara custa mais para pintar). */
+.kv-mar-fade-a {
+  background-image:
+    linear-gradient(to bottom, #131a4b 0, rgb(19 26 75 / 0) 34%),
+    url("/kv/web/mar-m.webp");
+}
+.kv-mar-fade-b {
+  background-image:
+    linear-gradient(to bottom, #0f1540 0, rgb(15 21 64 / 0) 70%),
+    url("/kv/web/mar-m.webp");
+}
+@media (min-width: 48rem) {
+  .kv-mar-fade-a {
+    background-image:
+      linear-gradient(to bottom, #131a4b 0, rgb(19 26 75 / 0) 34%),
+      url("/kv/web/mar.webp");
+  }
+  .kv-mar-fade-b {
+    background-image:
+      linear-gradient(to bottom, #0f1540 0, rgb(15 21 64 / 0) 70%),
+      url("/kv/web/mar.webp");
   }
 }

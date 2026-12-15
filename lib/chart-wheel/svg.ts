@@ -55,6 +55,24 @@ const SECTOR_FILL = [
 ];
 const SIGN_TEXT = ["fill-fire", "fill-earth", "fill-air", "fill-water"];
 
+/** Medalhões pintados dos signos (novo visual), usados só na roda da home. */
+const SIGN_SLUGS = [
+  "aries",
+  "touro",
+  "gemeos",
+  "cancer",
+  "leao",
+  "virgem",
+  "libra",
+  "escorpiao",
+  "sagitario",
+  "capricornio",
+  "aquario",
+  "peixes",
+];
+/** Raio do disco do centro (céu pintado) e dos discos dos planetas, no modo céu. */
+export const SKY_ASPECT_RADIUS = 128;
+
 // Raios (viewBox centrado em 300,300).
 const C = 300;
 const R_OUT = 285;
@@ -63,7 +81,7 @@ const R_GLYPH = 206;
 const R_DEGREE = 180;
 const R_HOUSE = 160;
 const R_HOUSE_NUM = 146;
-const R_ASPECT = 128;
+const R_ASPECT = SKY_ASPECT_RADIUS;
 const MIN_GAP = 9; // afastamento mínimo entre planetas, em graus
 
 const f = (n: number) => Number(n.toFixed(2));
@@ -130,6 +148,11 @@ export type WheelOptions = {
    * navegador movê-los (`data-planets`, `data-angle`), há camadas de destaque
    * por signo e por casa (`data-hl-sign`, `data-hl-house`) e não há aspectos nem
    * graus, que ficariam desatualizados assim que os planetas andassem.
+   *
+   * Roupagem do novo visual: medalhões pintados nos signos, céu pintado no
+   * centro, planetas em discos e os aspectos (sem os da Lua, que muda de
+   * posição demais num dia) como linhas cujas pontas o navegador acompanha
+   * (`data-sky-aspect`, `data-sky-dot`): só geometria, nenhuma posição nova.
    */
   sky?: boolean;
   /**
@@ -170,7 +193,7 @@ export function renderChartWheelSvg(
   const realAngles = chart.planets.map((p) => ang(p.longitude));
   const shownAngles = spreadAngles(realAngles, MIN_GAP);
 
-  const axes =
+  const allAxes =
     chart.ascendant && chart.midheaven
       ? [
           { label: "AC", lon: chart.ascendant.longitude },
@@ -179,6 +202,10 @@ export function renderChartWheelSvg(
           { label: "MC", lon: chart.midheaven.longitude },
         ]
       : [];
+  // Na roda da home só o eixo do horizonte (AC e DC) aparece.
+  const axes = sky
+    ? allAxes.filter((a) => a.label === "AC" || a.label === "DC")
+    : allAxes;
 
   // Marcas de grau: 1° (curta), 5° (média) e 10° (longa).
   const ticks = { one: "", five: "", ten: "" };
@@ -198,6 +225,11 @@ export function renderChartWheelSvg(
   const descId = `${idPrefix}-desc`;
 
   const out: string[] = [];
+  // No modo céu, o que se mexe (aspectos e planetas) vai para um segundo SVG
+  // por cima do primeiro: o navegador repinta só essa camada leve a cada
+  // quadro, e os anéis, medalhões e o céu do centro (imagens) pintam uma vez.
+  const moving: string[] = [];
+  const dyn = sky ? moving : out;
   out.push(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 680 680" role="img" aria-labelledby="${titleId} ${descId}" class="h-auto w-full${
       animated ? " wheel-animated" : ""
@@ -217,14 +249,16 @@ export function renderChartWheelSvg(
     const a0 = ang(i * 30);
     const glyph = polar(C, C, 263, a0 + 15);
     out.push(
-      `<path d="${sectorPath(a0, a0 + 30)}" class="${SECTOR_FILL[i % 4]} stroke-border" stroke-width="1"/>`,
-      text(
-        glyph.x,
-        glyph.y,
-        22,
-        `font-symbols ${SIGN_TEXT[i % 4]}`,
-        SIGN_GLYPHS[i],
-      ),
+      `<path d="${sectorPath(a0, a0 + 30)}" class="${sky ? SECTOR_FILL[i % 4].replace("/20", "/30") : SECTOR_FILL[i % 4]} stroke-border" stroke-width="1"/>`,
+      sky
+        ? `<image href="/kv/roda/${SIGN_SLUGS[i]}.webp" x="${f(glyph.x - 19)}" y="${f(glyph.y - 19)}" width="38" height="38" aria-hidden="true"/>`
+        : text(
+            glyph.x,
+            glyph.y,
+            22,
+            `font-symbols ${SIGN_TEXT[i % 4]}`,
+            SIGN_GLYPHS[i],
+          ),
     );
   });
   out.push(
@@ -237,7 +271,9 @@ export function renderChartWheelSvg(
 
   // Círculos internos
   out.push(
-    `<g aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R_HOUSE}" fill="none" class="stroke-muted-foreground/50" stroke-width="1"/><circle cx="${C}" cy="${C}" r="${R_ASPECT}" class="fill-card/60 stroke-muted-foreground/40" stroke-width="1"/></g>`,
+    sky
+      ? `<g aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R_HOUSE}" fill="none" class="stroke-primary/40" stroke-width="1"/><clipPath id="${idPrefix}-core"><circle cx="${C}" cy="${C}" r="${R_ASPECT}"/></clipPath><circle cx="${C}" cy="${C}" r="${R_ASPECT}" fill="#0b0f2e"/><image href="/kv/roda/ceu.webp" x="${C - R_ASPECT}" y="${C - R_ASPECT * 1.25}" width="${R_ASPECT * 2}" height="${R_ASPECT * 2.5}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${idPrefix}-core)" opacity="0.85"/><circle cx="${C}" cy="${C}" r="${R_ASPECT}" fill="none" class="stroke-primary" stroke-width="1.8"/></g>`
+      : `<g aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R_HOUSE}" fill="none" class="stroke-muted-foreground/50" stroke-width="1"/><circle cx="${C}" cy="${C}" r="${R_ASPECT}" class="fill-card/60 stroke-muted-foreground/40" stroke-width="1"/></g>`,
   );
 
   // Destaques (modo céu): uma camada apagada por signo e por casa; o navegador
@@ -300,11 +336,42 @@ export function renderChartWheelSvg(
 
   // Aspectos: azul para harmônicos, vermelho para tensos. No modo céu ficam de
   // fora: com os planetas andando, linhas fixas apontariam para o lugar errado.
-  out.push(`<g aria-hidden="true" class="wheel-fade" ${delay(3)}>`);
+  dyn.push(`<g aria-hidden="true" class="wheel-fade" ${delay(3)}>`);
+  if (sky) {
+    // Aspectos (sem a Lua) em só 3 caminhos: harmônicos, tensos e as pontas.
+    // O navegador reescreve o `d` de cada um a cada quadro (3 escritas em vez
+    // de dezenas de linhas e círculos, que pesavam na pintura e no script).
+    const moonId = "moon";
+    const used = new Set<number>();
+    const harmonic: [number, number][] = [];
+    const tense: [number, number][] = [];
+    aspects.forEach((asp) => {
+      if (asp.planet_a === moonId || asp.planet_b === moonId) return;
+      const ia = planetIndex.get(asp.planet_a)!;
+      const ib = planetIndex.get(asp.planet_b)!;
+      used.add(ia);
+      used.add(ib);
+      (asp.tone === "harmonic" ? harmonic : tense).push([ia, ib]);
+    });
+    const at = (i: number) => {
+      const p = polar(C, C, R_ASPECT, realAngles[i]);
+      return `${f(p.x)} ${f(p.y)}`;
+    };
+    const lines = (list: [number, number][]) =>
+      list.map(([i, j]) => `M ${at(i)} L ${at(j)}`).join(" ");
+    const idx = (list: [number, number][]) =>
+      list.map(([i, j]) => `${i}-${j}`).join(",");
+    dyn.push(
+      `<path data-sky-lines="" data-pairs="${idx(harmonic)}" d="${lines(harmonic)}" class="stroke-water" fill="none" stroke-width="1.4" stroke-opacity="0.85" stroke-linecap="round"/>`,
+      `<path data-sky-lines="" data-pairs="${idx(tense)}" d="${lines(tense)}" class="stroke-fire" fill="none" stroke-width="1.4" stroke-opacity="0.85" stroke-linecap="round"/>`,
+      // Pontas: segmentos de comprimento zero com ponta redonda viram pontos.
+      `<path data-sky-dots="${[...used].join(",")}" d="${[...used].map((i) => `M ${at(i)} h0`).join(" ")}" class="stroke-foreground" fill="none" stroke-width="5.2" stroke-linecap="round"/>`,
+    );
+  }
   (sky ? [] : aspects).forEach((asp) => {
     const a = polar(C, C, R_ASPECT, realAngles[planetIndex.get(asp.planet_a)!]);
     const b = polar(C, C, R_ASPECT, realAngles[planetIndex.get(asp.planet_b)!]);
-    out.push(
+    dyn.push(
       `<line data-aspect="${asp.planet_a}~${asp.planet_b}" x1="${f(a.x)}" y1="${f(a.y)}" x2="${f(b.x)}" y2="${f(b.y)}" class="wheel-item ${
         asp.tone === "harmonic" ? "stroke-air" : "stroke-fire"
       }" stroke-width="${asp.orb < 2 ? 1.8 : 1.1}" stroke-opacity="${
@@ -312,12 +379,12 @@ export function renderChartWheelSvg(
       }" stroke-linecap="round"/>`,
     );
   });
-  out.push(`</g>`);
+  dyn.push(`</g>`);
 
   // Planetas: marca na posição real, linha-guia e símbolo afastado.
   // No modo céu há um grupo interno (`data-planets`): o externo carrega a
   // animação de entrada, e o interno agrupa só os planetas que se movem.
-  out.push(
+  dyn.push(
     `<g class="wheel-fade" ${delay(4)}>`,
     sky ? `<g data-planets="" aria-hidden="true">` : "",
   );
@@ -331,11 +398,13 @@ export function renderChartWheelSvg(
     // rígido em torno do centro, e o símbolo gira de volta para ficar em pé.
     const from = polar(C, C, R_SIGN_IN - 1, sky ? shown : real);
     const to = polar(C, C, R_GLYPH + 14, shown);
-    out.push(
+    dyn.push(
       `<g class="wheel-item" data-planet="${planet.id}" data-angle="${f(shown)}">`,
       // Nome ao passar o mouse; o círculo invisível aumenta a área do símbolo.
       `<title>${esc(planet.name)}</title>`,
-      `<circle cx="${f(glyph.x)}" cy="${f(glyph.y)}" r="15" fill="transparent"/>`,
+      sky
+        ? `<circle cx="${f(glyph.x)}" cy="${f(glyph.y)}" r="15" class="fill-background stroke-foreground" stroke-width="1.5"/>`
+        : `<circle cx="${f(glyph.x)}" cy="${f(glyph.y)}" r="15" fill="transparent"/>`,
       `<line x1="${f(from.x)}" y1="${f(from.y)}" x2="${f(to.x)}" y2="${f(to.y)}" class="stroke-primary/60" stroke-width="0.8"/>`,
       text(
         glyph.x,
@@ -357,17 +426,34 @@ export function renderChartWheelSvg(
       !sky && planet.retrograde
         ? text(retro.x, retro.y, 11, "fill-primary", "℞", ' font-weight="700"')
         : "",
+      sky && planet.retrograde
+        ? text(
+            glyph.x + 13,
+            glyph.y + 12,
+            11,
+            "fill-primary",
+            "℞",
+            ' font-weight="700" data-glyph',
+          )
+        : "",
       `</g>`,
     );
   });
 
-  out.push(sky ? `</g></g>` : `</g>`);
+  dyn.push(sky ? `</g></g>` : `</g>`);
 
   // Borda externa
   out.push(
-    `<circle cx="${C}" cy="${C}" r="${R_OUT}" fill="none" class="stroke-primary/70" stroke-width="1.5" aria-hidden="true"/>`,
+    `<circle cx="${C}" cy="${C}" r="${R_OUT}" fill="none" class="${sky ? "stroke-primary" : "stroke-primary/70"}" stroke-width="${sky ? 2.4 : 1.5}" aria-hidden="true"/>`,
     `</svg>`,
   );
 
-  return out.join("");
+  if (!sky) return out.join("");
+  return [
+    `<div class="relative">`,
+    out.join(""),
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 680 680" class="absolute inset-0 h-full w-full" style="will-change:transform" aria-hidden="true" focusable="false" data-wheel-moving="">`,
+    moving.join(""),
+    `</svg></div>`,
+  ].join("");
 }

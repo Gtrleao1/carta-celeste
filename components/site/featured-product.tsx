@@ -1,4 +1,4 @@
-import Image from "next/image";
+/* eslint-disable @next/next/no-img-element -- arquivos já no tamanho em que aparecem (public/kv/web); sem hidratação extra */
 import type { CSSProperties } from "react";
 
 import { HomeOrderForm } from "@/components/site/home-order-form";
@@ -58,12 +58,13 @@ export function FeaturedProduct({ product }: { product: Product }) {
 
       <aside className="kv-frame bg-card grid content-start gap-4 rounded-[10px] p-6 shadow-[0_30px_60px_-34px_rgb(0_0_0/0.8)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:gap-3 lg:p-4">
         {/* Frasco da botica no canto (enfeite). */}
-        <Image
-          src="/kv/c-emocoes.webp"
+        <img
+          src="/kv/web/c-emocoes.webp"
           alt=""
-          width={428}
-          height={520}
-          sizes="100px"
+          decoding="async"
+          loading="lazy"
+          width="214"
+          height="260"
           className="kv-vial pointer-events-none absolute -top-9 right-5 hidden h-[96px] w-auto drop-shadow-[0_12px_14px_rgb(0_0_0/0.55)] sm:block"
         />
         <div className="lg:flex lg:flex-wrap lg:items-baseline lg:gap-x-3">

@@ -96,14 +96,45 @@ describe("roda do mapa — modo céu em movimento", () => {
 
   it("marca os planetas para o navegador mover (grupo, ângulo e símbolo)", () => {
     expect(sky).toContain("data-planets");
-    expect(sky.match(/data-glyph/g)).toHaveLength(11);
+    // 11 símbolos, mais o ℞ de cada planeta retrógrado (também em pé).
+    const retro = sampleChart.planets.filter((p) => p.retrograde).length;
+    expect(sky.match(/data-glyph/g)).toHaveLength(11 + retro);
     expect(sky.match(/data-angle="/g)).toHaveLength(11);
   });
 
-  it("sem aspectos nem graus, que ficariam desatualizados com os planetas andando", () => {
-    expect(sky).not.toContain("stroke-air");
-    expect(sky).not.toContain("stroke-fire");
+  it("sem graus, que ficariam desatualizados com os planetas andando", () => {
     expect(sky).not.toMatch(/>\d+°<\/text>/);
+  });
+
+  it("desenha aspectos em 3 caminhos que o navegador acompanha, nunca os da Lua", () => {
+    const moon = sampleChart.planets.findIndex((p) => p.id === "moon");
+    expect(sky.match(/data-sky-lines=""/g)).toHaveLength(2);
+    expect(sky).toContain("data-sky-dots");
+    const pairs = [...sky.matchAll(/data-pairs="([^"]*)"/g)]
+      .flatMap((m) => m[1].split(","))
+      .filter(Boolean)
+      .map((p) => p.split("-").map(Number));
+    expect(pairs.length).toBeGreaterThan(0);
+    for (const [a, b] of pairs) {
+      expect(a).not.toBe(moon);
+      expect(b).not.toBe(moon);
+    }
+    expect(render()).not.toContain("data-sky-lines");
+  });
+
+  it("separa o que se mexe numa segunda camada, para a roda parada pintar uma vez", () => {
+    expect(sky.match(/<svg /g)).toHaveLength(2);
+    const [still, moving] = sky.split("data-wheel-moving");
+    expect(still).not.toContain("data-planet=");
+    expect(moving).toContain("data-planet=");
+    expect(moving).not.toContain("<image");
+  });
+
+  it("só traz imagens do próprio site, pintadas pelo código (medalhões e céu)", () => {
+    const hrefs = [...sky.matchAll(/<image href="([^"]+)"/g)].map((m) => m[1]);
+    expect(hrefs).toHaveLength(13);
+    for (const h of hrefs) expect(h).toMatch(/^\/kv\/roda\/[a-z]+\.webp$/);
+    expect(render()).not.toContain("<image");
   });
 
   it("continua sendo um SVG bem formado", () => {

@@ -1,6 +1,7 @@
 import { ChartWheel } from "@/components/chart/chart-wheel";
 import { SkyMotion } from "@/components/chart/sky-motion";
 import { computeSkyTimelapse } from "@/lib/astro";
+import { SKY_ASPECT_RADIUS } from "@/lib/chart-wheel/svg";
 
 const WHEEL_ID = "sky-wheel";
 
@@ -31,6 +32,7 @@ export function SkyWheel() {
         highlights={sky.highlights}
         stepDays={sky.stepDays}
         ascendant={asc}
+        aspectRadius={SKY_ASPECT_RADIUS}
       />
       <figcaption className="text-muted-foreground text-center text-sm text-balance">
         O céu de hoje, em leve movimento: estão acesos o signo e a casa onde
