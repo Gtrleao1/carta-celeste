@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Karla } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import localFont from "next/font/local";
 
 import { ThemeProvider } from "@/components/theme-provider";
@@ -8,9 +8,11 @@ import { SITE_URL } from "@/lib/site-origin";
 
 import "./globals.css";
 
-const karla = Karla({
-  variable: "--font-karla",
+const jost = Jost({
+  variable: "--font-jost",
   subsets: ["latin"],
+  // Texto e interface do novo visual (KV): só 400 e 500.
+  weight: ["400", "500"],
   display: "swap",
 });
 
@@ -50,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="pt-BR"
-      className={`${karla.variable} ${cormorant.variable} ${symbols.variable} h-full antialiased`}
+      className={`${jost.variable} ${cormorant.variable} ${symbols.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">

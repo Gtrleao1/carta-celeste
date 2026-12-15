@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { HeroScene } from "@/components/site/hero-scene";
 import { ScrollToHash } from "@/components/site/scroll-to-hash";
 import { AnchorLink } from "@/components/site/anchor-link";
 import { SkyWheel } from "@/components/chart/sky-wheel";
@@ -40,53 +41,56 @@ export default async function Home() {
         <DeletedNotice />
       </Suspense>
 
-      {/* 1. Hero */}
-      <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-8 md:grid-cols-2 md:py-6">
-        {/*
-         * No computador o texto fica um pouco abaixo do centro da coluna (roda
-         * e legenda), para não sobrar um vazio embaixo dele.
-         */}
-        <div className="grid gap-6 md:pt-8">
-          <p className="text-primary text-sm font-medium tracking-widest uppercase">
-            Mapa astral personalizado
-          </p>
-          <h1 className="text-5xl leading-[1.05] font-semibold text-balance sm:text-6xl">
-            Seu céu, sua história.
-          </h1>
-          <p className="text-muted-foreground max-w-prose text-lg leading-relaxed">
-            Uma leitura escrita só para você, a partir do céu do momento em que
-            você nasceu. Descubra quem você é, como sente, como ama e por que
-            age do seu jeito.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <AnchorLink
-              href="#mapas"
-              className={
-                buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"
-              }
-            >
-              {CTA}
-            </AnchorLink>
-            <AnchorLink
-              href="#mandala"
-              className={
-                buttonVariants({ size: "lg", variant: "outline" }) +
-                " h-12 px-6 text-base"
-              }
-            >
-              Ver como é por dentro
-            </AnchorLink>
+      {/* 1. Hero: cenário pintado atrás, conteúdo no mesmo desenho de antes */}
+      <div className="relative isolate">
+        <HeroScene />
+        <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-28 md:grid-cols-2 md:pt-6 md:pb-16">
+          {/*
+           * No computador o texto fica um pouco abaixo do centro da coluna (roda
+           * e legenda), para não sobrar um vazio embaixo dele.
+           */}
+          <div className="grid gap-6 md:pt-8">
+            <p className="text-primary text-sm font-medium tracking-widest uppercase">
+              Mapa astral personalizado
+            </p>
+            <h1 className="text-5xl leading-[1.05] font-semibold text-balance sm:text-6xl">
+              Seu céu, sua história.
+            </h1>
+            <p className="text-muted-foreground max-w-prose text-lg leading-relaxed">
+              Uma leitura escrita só para você, a partir do céu do momento em
+              que você nasceu. Descubra quem você é, como sente, como ama e por
+              que age do seu jeito.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <AnchorLink
+                href="#mapas"
+                className={
+                  buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"
+                }
+              >
+                {CTA}
+              </AnchorLink>
+              <AnchorLink
+                href="#mandala"
+                className={
+                  buttonVariants({ size: "lg", variant: "outline" }) +
+                  " h-12 px-6 text-base"
+                }
+              >
+                Ver como é por dentro
+              </AnchorLink>
+            </div>
           </div>
-        </div>
-        {/*
-         * No computador a roda acompanha a altura da janela, para a abertura
-         * (com a legenda) caber na primeira tela: uma roda maior que a tela
-         * empurrava o texto para baixo e deixava um vazio sob o menu.
-         */}
-        <div className="mx-auto w-full max-w-[520px] md:max-w-[clamp(20rem,calc(100svh-12rem),32.5rem)]">
-          <SkyWheel />
-        </div>
-      </section>
+          {/*
+           * No computador a roda acompanha a altura da janela, para a abertura
+           * (com a legenda) caber na primeira tela: uma roda maior que a tela
+           * empurrava o texto para baixo e deixava um vazio sob o menu.
+           */}
+          <div className="mx-auto w-full max-w-[520px] md:max-w-[clamp(20rem,calc(100svh-12rem),32.5rem)]">
+            <SkyWheel />
+          </div>
+        </section>
+      </div>
 
       <ScrollToHash />
 

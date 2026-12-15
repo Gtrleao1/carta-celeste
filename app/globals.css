@@ -13,9 +13,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-cormorant), ui-serif, Georgia, serif;
-  --font-symbols: var(--font-symbols-face), var(--font-karla), sans-serif;
+  --font-symbols: var(--font-symbols-face), var(--font-jost), sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -76,25 +76,26 @@
 }
 
 /* Tema escuro (padrão) */
+/* Novo visual (KV "Botica do Navegante Celeste"): tinta, índigo, latão e pergaminho. */
 .dark {
-  --background: #151938;
-  --foreground: #ece6d6;
-  --card: #1d2249;
-  --card-foreground: #ece6d6;
-  --popover: #1d2249;
-  --popover-foreground: #ece6d6;
-  --primary: #d4b06a; /* latão */
-  --primary-foreground: #151938;
-  --secondary: #272d5e;
-  --secondary-foreground: #ece6d6;
-  --muted: #272d5e;
-  --muted-foreground: #a8a7c6;
-  --accent: #272d5e;
-  --accent-foreground: #ece6d6;
+  --background: #0e1230; /* tinta */
+  --foreground: #eadfc4; /* pergaminho */
+  --card: #171c4a;
+  --card-foreground: #eadfc4;
+  --popover: #171c4a;
+  --popover-foreground: #eadfc4;
+  --primary: #d9b26a; /* latão */
+  --primary-foreground: #0e1230;
+  --secondary: #1d2568; /* índigo */
+  --secondary-foreground: #f3ebd6;
+  --muted: #1d2568;
+  --muted-foreground: #c3c6e0;
+  --accent: #1d2568;
+  --accent-foreground: #f3ebd6;
   --destructive: #ee8574;
-  --border: #ece6d624;
-  --input: #ece6d633;
-  --ring: #d4b06a;
+  --border: #d9b26a40;
+  --input: #d9b26a59;
+  --ring: #d9b26a;
   --fire: #ee8574;
   --earth: #a7c47c;
   --air: #8db6ee;
@@ -476,4 +477,76 @@ html[data-intro="skip"] .intro {
   border: 0;
   border-top: 1px solid var(--color-border);
   margin: 1.5rem 0;
+}
+
+/*
+ * Novo visual (KV): moldura dupla de botica, cenas pintadas e movimento leve.
+ * Só `transform` e `opacity` se mexem (camadas compostas, sem repintar), poucos
+ * elementos e nada disso roda com "reduzir movimento".
+ */
+.kv-frame {
+  position: relative;
+  border: 1px solid rgb(217 178 106 / 0.4);
+  border-radius: 0.375rem;
+}
+.kv-frame::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgb(217 178 106 / 0.2);
+  border-radius: 0.1875rem;
+  pointer-events: none;
+}
+.kv-frame:hover {
+  border-color: var(--primary);
+}
+@keyframes kv-sway {
+  from {
+    transform: translateX(-1.6%);
+  }
+  to {
+    transform: translateX(1.6%);
+  }
+}
+@keyframes kv-bob {
+  from {
+    transform: translateY(0) rotate(-1.3deg);
+  }
+  to {
+    transform: translateY(-1.1%) rotate(1.3deg);
+  }
+}
+@keyframes kv-vial {
+  from {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(5px) rotate(2deg);
+  }
+}
+.kv-sea-a {
+  animation: kv-sway 14s ease-in-out infinite alternate;
+}
+.kv-sea-b {
+  animation: kv-sway 9s ease-in-out infinite alternate-reverse;
+}
+.kv-ship {
+  transform-origin: 50% 88%;
+  animation: kv-bob 5.5s ease-in-out infinite alternate;
+}
+.kv-vial {
+  animation: kv-vial 7s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kv-sea-a,
+  .kv-sea-b,
+  .kv-ship,
+  .kv-vial {
+    animation: none;
+  }
+}
+@media print {
+  .kv-scene {
+    display: none !important;
+  }
 }
