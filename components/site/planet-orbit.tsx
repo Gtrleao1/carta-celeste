@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 import { PlanetOrbitMotion } from "@/components/site/planet-orbit-motion";
 import { polar, wheelAngle } from "@/lib/chart-wheel/geometry";
-import { PLANET_GLYPHS, SIGN_GLYPHS } from "@/lib/chart-wheel/svg";
+import { PLANET_GLYPHS, SIGN_SLUGS } from "@/lib/chart-wheel/svg";
 
 const ORBIT_ID = "orbita-planetas";
 
@@ -93,46 +93,77 @@ const sphere = (p: Planet): CSSProperties => ({
     : undefined,
 });
 
-const ELEMENT_FILL = ["fill-fire", "fill-earth", "fill-air", "fill-water"];
+// Escritas por inteiro: o Tailwind só gera as classes que aparecem no código.
+const BAND_FILL = [
+  "fill-fire/30",
+  "fill-earth/30",
+  "fill-air/30",
+  "fill-water/30",
+];
 
-/** Mandala decorativa do centro: anéis, doze divisões e os signos. */
+/**
+ * Mandala decorativa do centro (novo visual): anel com os doze medalhões dos
+ * signos sobre faixas de elemento e a caravela no meio. Mesma convenção das
+ * rodas calculadas: Áries à esquerda e os signos no sentido anti-horário. As
+ * imagens são as mesmas da roda da abertura (já em cache).
+ */
 function CenterWheel() {
-  // Mesma convenção das rodas calculadas: 0° de Áries à esquerda (onde fica o
-  // Ascendente, início da casa 1) e os signos avançando no sentido anti-horário.
   const point = (r: number, longitude: number) => {
     const p = polar(100, 100, r, wheelAngle(longitude, null));
     return [Number(p.x.toFixed(2)), Number(p.y.toFixed(2))];
   };
+  const band = (i: number) => {
+    const [x0, y0] = point(98, i * 30);
+    const [x1, y1] = point(98, i * 30 + 30);
+    const [x2, y2] = point(70, i * 30 + 30);
+    const [x3, y3] = point(70, i * 30);
+    return `M${x0} ${y0}A98 98 0 0 0 ${x1} ${y1}L${x2} ${y2}A70 70 0 0 1 ${x3} ${y3}Z`;
+  };
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" className="h-full w-full">
-      <g fill="none" className="stroke-primary" strokeWidth="1">
-        <circle cx="100" cy="100" r="98" strokeOpacity="0.7" />
-        <circle cx="100" cy="100" r="74" strokeOpacity="0.45" />
-        <circle cx="100" cy="100" r="34" strokeOpacity="0.45" />
-        {Array.from({ length: 12 }, (_, i) => {
-          const [x1, y1] = point(34, i * 30);
-          const [x2, y2] = point(98, i * 30);
-          return (
-            <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeOpacity="0.3" />
-          );
-        })}
-      </g>
-      {SIGN_GLYPHS.map((glyph, i) => {
-        const [x, y] = point(86, i * 30 + 15);
+      {Array.from({ length: 12 }, (_, i) => (
+        <path
+          key={i}
+          d={band(i)}
+          className={`${BAND_FILL[i % 4]} stroke-primary/40`}
+          strokeWidth="0.6"
+        />
+      ))}
+      <circle
+        cx="100"
+        cy="100"
+        r="70"
+        className="fill-background stroke-primary"
+        strokeWidth="1.2"
+      />
+      <circle
+        cx="100"
+        cy="100"
+        r="98"
+        fill="none"
+        className="stroke-primary"
+        strokeWidth="1.4"
+      />
+      {SIGN_SLUGS.map((slug, i) => {
+        const [x, y] = point(84, i * 30 + 15);
         return (
-          <text
-            key={glyph}
-            x={x}
-            y={y}
-            textAnchor="middle"
-            dominantBaseline="central"
-            fontSize="15"
-            className={`font-symbols ${ELEMENT_FILL[i % 4]}`}
-          >
-            {glyph}
-          </text>
+          <image
+            key={slug}
+            href={`/kv/roda/${slug}.webp`}
+            x={x - 11}
+            y={y - 11}
+            width="22"
+            height="22"
+          />
         );
       })}
+      <image
+        href="/kv/web/caravela.webp"
+        x="64"
+        y="72"
+        width="72"
+        height="55"
+      />
     </svg>
   );
 }
@@ -145,10 +176,7 @@ function CenterWheel() {
  */
 export function PlanetOrbit() {
   return (
-    <section
-      aria-labelledby="titulo-planetas"
-      className="mx-auto w-full max-w-6xl px-4 pt-10 pb-2"
-    >
+    <section aria-labelledby="titulo-planetas" className="pt-8 pb-2">
       <h2 id="titulo-planetas" className="sr-only">
         O que cada planeta revela
       </h2>
@@ -167,7 +195,7 @@ export function PlanetOrbit() {
             <ellipse cx="450" cy="310" rx="368" ry="238" strokeOpacity="0.16" />
             <ellipse cx="450" cy="310" rx="340" ry="216" strokeOpacity="0.08" />
           </svg>
-          <div className="absolute top-1/2 left-1/2 w-[21%] -translate-x-1/2 -translate-y-1/2">
+          <div className="absolute top-1/2 left-1/2 w-[31%] -translate-x-1/2 -translate-y-1/2">
             <CenterWheel />
           </div>
         </div>

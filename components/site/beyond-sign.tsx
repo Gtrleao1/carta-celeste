@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- arquivos já no tamanho em que aparecem (public/kv/web); sem hidratação extra */
+import type { ReactNode } from "react";
+
 import { AnchorLink } from "@/components/site/anchor-link";
 import { buttonVariants } from "@/components/ui/button";
 import { CTA_LABEL } from "@/lib/site-config";
@@ -54,7 +56,14 @@ const TOPICS: Topic[] = [
  * "Muito além do seu signo solar": o que a pessoa vai descobrir sobre si,
  * ligado às partes da leitura. Texto e ícones estáticos (sem cliente).
  */
-export function BeyondSign({ buyHref }: { buyHref: string }) {
+export function BeyondSign({
+  buyHref,
+  children,
+}: {
+  buyHref: string;
+  /** Entra entre o parágrafo de abertura e os cartões (a roda dos planetas). */
+  children?: ReactNode;
+}) {
   return (
     <section
       id="descobrir"
@@ -73,6 +82,8 @@ export function BeyondSign({ buyHref }: { buyHref: string }) {
         casas e os ângulos entre eles. Em vez de uma frase genérica, você recebe
         uma leitura completa integrando personalidade e comportamento.
       </p>
+
+      {children}
 
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TOPICS.map((t, i) => (

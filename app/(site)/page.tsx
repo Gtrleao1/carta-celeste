@@ -49,7 +49,7 @@ export default async function Home() {
       {/* 1. Hero: cenário pintado atrás, conteúdo no mesmo desenho de antes */}
       <div className="relative isolate">
         <HeroScene />
-        <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-28 md:grid-cols-2 md:pt-6 md:pb-16">
+        <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-28 md:min-h-[clamp(34rem,calc(100svh-4rem),54rem)] md:grid-cols-2 md:pt-6 md:pb-16">
           {/*
            * No computador o texto fica um pouco abaixo do centro da coluna (roda
            * e legenda), para não sobrar um vazio embaixo dele.
@@ -58,9 +58,27 @@ export default async function Home() {
             <p className="text-primary text-sm font-medium tracking-widest uppercase">
               Mapa astral personalizado
             </p>
-            <h1 className="text-5xl leading-[1.05] font-semibold text-balance sm:text-6xl">
-              Seu céu, sua história.
+            <h1 className="text-5xl leading-[1.02] font-semibold sm:text-6xl lg:text-[clamp(3.5rem,6vw,5.5rem)]">
+              Seu céu,
+              <br />
+              sua história.
             </h1>
+            <svg
+              className="text-primary -my-1"
+              width="300"
+              height="16"
+              viewBox="0 0 300 16"
+              aria-hidden="true"
+            >
+              <path
+                d="M0 8H128M172 8H300"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+              <path d="M150 1l7 7-7 7-7-7z" fill="currentColor" />
+              <circle cx="136" cy="8" r="2" fill="currentColor" />
+              <circle cx="164" cy="8" r="2" fill="currentColor" />
+            </svg>
             <p className="text-muted-foreground max-w-prose text-lg leading-relaxed">
               Uma leitura escrita só para você, a partir do céu do momento em
               que você nasceu. Descubra quem você é, como sente, como ama e por
@@ -85,6 +103,10 @@ export default async function Home() {
                 Ver como é por dentro
               </AnchorLink>
             </div>
+            <p className="text-muted-foreground border-border/60 hidden max-w-[27em] border-t pt-4 text-sm md:block">
+              A roda ao lado mostra o céu de hoje. O seu mapa usa o céu do dia,
+              da hora e do lugar em que você nasceu.
+            </p>
           </div>
           {/*
            * No computador a roda acompanha a altura da janela, para a abertura
@@ -99,9 +121,11 @@ export default async function Home() {
 
       <ScrollToHash />
 
-      {/* 2. Muito além do seu signo solar */}
+      {/* 2. Muito além do seu signo solar (com os dez planetas em órbita) */}
       <div data-defer className={DEFER}>
-        <BeyondSign buyHref="#mapas" />
+        <BeyondSign buyHref="#mapas">
+          <PlanetOrbit />
+        </BeyondSign>
       </div>
 
       {/* 3. A mandala interativa */}
@@ -168,17 +192,12 @@ export default async function Home() {
         </section>
       )}
 
-      {/* 5. Os dez planetas em órbita */}
-      <div data-defer className={DEFER}>
-        <PlanetOrbit />
-      </div>
-
-      {/* 6. Últimos textos do blog (some se não houver nenhum publicado) */}
+      {/* 5. Últimos textos do blog (some se não houver nenhum publicado) */}
       <div data-defer className={DEFER}>
         <HomeBlog posts={latestPosts} />
       </div>
 
-      {/* 7. Chamada final */}
+      {/* 6. Chamada final */}
       <section
         data-defer
         aria-labelledby="titulo-final"

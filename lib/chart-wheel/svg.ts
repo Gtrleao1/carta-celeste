@@ -53,10 +53,18 @@ const SECTOR_FILL = [
   "fill-air/20",
   "fill-water/20",
 ];
+// Na roda do céu as faixas são um pouco mais fortes. As classes ficam escritas
+// por inteiro: o Tailwind só gera o que aparece literalmente no código.
+const SKY_SECTOR_FILL = [
+  "fill-fire/30",
+  "fill-earth/30",
+  "fill-air/30",
+  "fill-water/30",
+];
 const SIGN_TEXT = ["fill-fire", "fill-earth", "fill-air", "fill-water"];
 
 /** Medalhões pintados dos signos (novo visual), usados só na roda da home. */
-const SIGN_SLUGS = [
+export const SIGN_SLUGS = [
   "aries",
   "touro",
   "gemeos",
@@ -249,7 +257,7 @@ export function renderChartWheelSvg(
     const a0 = ang(i * 30);
     const glyph = polar(C, C, 263, a0 + 15);
     out.push(
-      `<path d="${sectorPath(a0, a0 + 30)}" class="${sky ? SECTOR_FILL[i % 4].replace("/20", "/30") : SECTOR_FILL[i % 4]} stroke-border" stroke-width="1"/>`,
+      `<path d="${sectorPath(a0, a0 + 30)}" class="${sky ? SKY_SECTOR_FILL[i % 4] : SECTOR_FILL[i % 4]} stroke-border" stroke-width="1"/>`,
       sky
         ? `<image href="/kv/roda/${SIGN_SLUGS[i]}.webp" x="${f(glyph.x - 19)}" y="${f(glyph.y - 19)}" width="38" height="38" aria-hidden="true"/>`
         : text(
