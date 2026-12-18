@@ -219,6 +219,13 @@ export type WheelOptions = {
    * para o leitor acender (`data-on`) sem mover nada.
    */
   interactive?: boolean;
+  /**
+   * Roupagem do novo visual (faixas por elemento com degradê, signos com
+   * abreviação, planetas pintados em discos, centro liso). Já vale sozinha no
+   * modo céu e no `interactive`; passe `true` nas rodas ampliadas do leitor.
+   * O PDF não usa: o gerador de PDF não desenha imagens.
+   */
+  kv?: boolean;
 };
 
 const text = (
@@ -240,8 +247,10 @@ export function renderChartWheelSvg(
     idPrefix = "chart-wheel",
     sky = false,
     interactive = false,
+    kv: kvOption = false,
   }: WheelOptions = {},
 ): string {
+  const kv = sky || interactive || kvOption;
   const asc = chart.ascendant?.longitude ?? null;
   const ang = (lon: number) => wheelAngle(lon, asc);
   const delay = (i: number) => `style="--i:${i}"`;
@@ -293,7 +302,7 @@ export function renderChartWheelSvg(
     }${className ? ` ${esc(className)}` : ""}" data-testid="chart-wheel">`,
     `<title id="${titleId}">${esc(title)}</title>`,
     `<desc id="${descId}">${esc(describeChart(chart))}</desc>`,
-    sky
+    kv
       ? `<defs>${SKY_ELEMENT_COLORS.map((c, k) =>
           skyBandGradient(`${idPrefix}-el${k}`, c, C, R_OUT, R_SIGN_IN / R_OUT),
         ).join("")}${SKY_CORE_GRADIENT(`${idPrefix}-core`)}</defs>`
@@ -309,13 +318,13 @@ export function renderChartWheelSvg(
   out.push(`<g class="wheel-fade" ${delay(0)}>`);
   SIGNS.forEach((sign, i) => {
     const a0 = ang(i * 30);
-    const glyph = polar(C, C, sky ? 271 : 263, a0 + 15);
+    const glyph = polar(C, C, kv ? 271 : 263, a0 + 15);
     const abbr = polar(C, C, 251, a0 + 15);
     out.push(
-      sky
+      kv
         ? `<path d="${sectorPath(a0, a0 + 30)}" fill="url(#${idPrefix}-el${i % 4})" class="stroke-border" stroke-width="1"/>`
         : `<path d="${sectorPath(a0, a0 + 30)}" class="${SECTOR_FILL[i % 4]} stroke-border" stroke-width="1"/>`,
-      sky
+      kv
         ? text(
             glyph.x,
             glyph.y,
@@ -350,7 +359,7 @@ export function renderChartWheelSvg(
 
   // Círculos internos
   out.push(
-    sky
+    kv
       ? `<g aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R_HOUSE}" fill="none" class="stroke-primary/40" stroke-width="1"/><circle cx="${C}" cy="${C}" r="${R_ASPECT}" fill="url(#${idPrefix}-core)"/>${SKY_CORE_STARS}<circle cx="${C}" cy="${C}" r="${R_ASPECT}" fill="none" class="stroke-primary" stroke-width="1.8"/></g>`
       : `<g aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R_HOUSE}" fill="none" class="stroke-muted-foreground/50" stroke-width="1"/><circle cx="${C}" cy="${C}" r="${R_ASPECT}" class="fill-card/60 stroke-muted-foreground/40" stroke-width="1"/></g>`,
   );
@@ -481,12 +490,12 @@ export function renderChartWheelSvg(
       `<g class="wheel-item" data-planet="${planet.id}" data-angle="${f(shown)}">`,
       // Nome ao passar o mouse; o círculo invisível aumenta a área do símbolo.
       `<title>${esc(planet.name)}</title>`,
-      sky
-        ? `<circle cx="${f(glyph.x)}" cy="${f(glyph.y)}" r="19" fill="${SKY_PLANET_ART[planet.id]?.color ?? "#0b0f2e"}" fill-opacity="0.55" class="stroke-primary" stroke-width="1.6"/>`
+      kv
+        ? `<circle cx="${f(glyph.x)}" cy="${f(glyph.y)}" r="${sky ? 19 : 17}" fill="${SKY_PLANET_ART[planet.id]?.color ?? "#0b0f2e"}" fill-opacity="0.55" class="stroke-primary" stroke-width="1.6"/>`
         : `<circle cx="${f(glyph.x)}" cy="${f(glyph.y)}" r="15" fill="transparent"/>`,
       `<line x1="${f(from.x)}" y1="${f(from.y)}" x2="${f(to.x)}" y2="${f(to.y)}" class="stroke-primary/60" stroke-width="0.8"/>`,
-      sky && SKY_PLANET_ART[planet.id]
-        ? `<g data-glyph="" x="${f(glyph.x)}" y="${f(glyph.y)}"><image href="/kv/roda/p-${SKY_PLANET_ART[planet.id].slug}.webp" x="${f(glyph.x - 17)}" y="${f(glyph.y - 17)}" width="34" height="34" preserveAspectRatio="xMidYMid meet"/></g>`
+      kv && SKY_PLANET_ART[planet.id]
+        ? `<g${sky ? ' data-glyph=""' : ""} x="${f(glyph.x)}" y="${f(glyph.y)}"><image href="/kv/roda/p-${SKY_PLANET_ART[planet.id].slug}.webp" x="${f(glyph.x - (sky ? 17 : 15))}" y="${f(glyph.y - (sky ? 17 : 15))}" width="${sky ? 34 : 30}" height="${sky ? 34 : 30}" preserveAspectRatio="xMidYMid meet"/></g>`
         : text(
             glyph.x,
             glyph.y,
