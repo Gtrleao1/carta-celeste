@@ -510,11 +510,6 @@ html[data-intro="skip"] .intro {
     transform: translateX(1.8%);
   }
 }
-@keyframes kv-bob {
-  to {
-    transform: translateY(-1.1%) rotate(1.3deg);
-  }
-}
 @keyframes kv-vial {
   to {
     transform: translateY(5px) rotate(2deg);
@@ -526,17 +521,12 @@ html[data-intro="skip"] .intro {
 .kv-sea-b {
   animation: kv-sway 9s ease-in-out 6s infinite alternate-reverse;
 }
-.kv-ship {
-  transform-origin: 50% 88%;
-  animation: kv-bob 5.5s ease-in-out 6s infinite alternate;
-}
 .kv-vial {
   animation: kv-vial 7s ease-in-out 6s infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {
   .kv-sea-a,
   .kv-sea-b,
-  .kv-ship,
   .kv-vial {
     animation: none;
   }

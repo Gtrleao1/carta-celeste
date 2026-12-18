@@ -4,6 +4,7 @@ import { PlanetOrbitMotion } from "@/components/site/planet-orbit-motion";
 import { polar, wheelAngle } from "@/lib/chart-wheel/geometry";
 import {
   SIGN_SLUGS,
+  SKY_CORE_GRADIENT,
   SKY_ELEMENT_COLORS,
   skyBandGradient,
 } from "@/lib/chart-wheel/svg";
@@ -120,7 +121,7 @@ function at(index: number, rx: number, ry: number) {
 
 /**
  * Mandala decorativa do centro (novo visual): anel com os doze medalhões dos
- * signos sobre faixas de elemento e a caravela no meio. Mesma convenção das
+ * signos sobre faixas de elemento e o centro liso. Mesma convenção das
  * rodas calculadas: Áries à esquerda e os signos no sentido anti-horário. As
  * imagens são as mesmas da roda da abertura (já em cache).
  */
@@ -140,9 +141,10 @@ function CenterWheel() {
     <svg viewBox="0 0 200 200" aria-hidden="true" className="h-full w-full">
       <defs
         dangerouslySetInnerHTML={{
-          __html: SKY_ELEMENT_COLORS.map((c, k) =>
-            skyBandGradient(`orbita-el${k}`, c, 100, 98, 70 / 98),
-          ).join(""),
+          __html:
+            SKY_ELEMENT_COLORS.map((c, k) =>
+              skyBandGradient(`orbita-el${k}`, c, 100, 98, 70 / 98),
+            ).join("") + SKY_CORE_GRADIENT("orbita-core"),
         }}
       />
       {Array.from({ length: 12 }, (_, i) => (
@@ -158,7 +160,8 @@ function CenterWheel() {
         cx="100"
         cy="100"
         r="70"
-        className="fill-background stroke-primary"
+        fill="url(#orbita-core)"
+        className="stroke-primary"
         strokeWidth="1.2"
       />
       <circle
@@ -182,13 +185,6 @@ function CenterWheel() {
           />
         );
       })}
-      <image
-        href="/kv/web/caravela.webp"
-        x="64"
-        y="72"
-        width="72"
-        height="55"
-      />
     </svg>
   );
 }

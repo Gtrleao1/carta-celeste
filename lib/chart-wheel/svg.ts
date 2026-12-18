@@ -65,7 +65,7 @@ export const SKY_ELEMENT_COLORS = ["#8c1d3c", "#4d6a35", "#4f9be0", "#16346a"];
  * com um brilho suave no meio e poucas estrelas apagadas, para as linhas dos
  * aspectos serem o que se lê (a foto do céu poluía a vista).
  */
-const SKY_CORE_GRADIENT = (id: string) =>
+export const SKY_CORE_GRADIENT = (id: string) =>
   `<radialGradient id="${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#242a63"/><stop offset="0.55" stop-color="#141a47"/><stop offset="1" stop-color="#0b0f2e"/></radialGradient>`;
 const SKY_CORE_STARS = Array.from({ length: 18 }, (_, k) => {
   // Pontos fixos (ângulo áureo): nada aleatório, o desenho é sempre o mesmo.
