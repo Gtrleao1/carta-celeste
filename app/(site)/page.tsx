@@ -113,7 +113,12 @@ export default async function Home() {
            * (com a legenda) caber na primeira tela: uma roda maior que a tela
            * empurrava o texto para baixo e deixava um vazio sob o menu.
            */}
-          <div className="mx-auto w-full max-w-[520px] md:max-w-[clamp(20rem,calc(100svh-12rem),32.5rem)]">
+          <div className="relative mx-auto w-full max-w-[520px] md:max-w-[clamp(20rem,calc(100svh-12rem),32.5rem)]">
+            {/* Luz azul suave atrás da roda (degradê, sem filtro de desfoque). */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-[14%] -z-10 hidden bg-[radial-gradient(circle,rgb(86_150_235/0.6)_0,rgb(52_96_214/0.34)_38%,transparent_68%)] dark:block"
+            />
             <SkyWheel />
           </div>
         </section>
