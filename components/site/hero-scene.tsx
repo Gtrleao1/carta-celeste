@@ -42,6 +42,12 @@ export function HeroScene() {
           variant="abstrata"
           className="absolute -bottom-[10%] left-[22%] size-[min(30vw,300px)]"
         />
+        {/* Ao lado direito da roda, no espaço que sobra fora da coluna (só telas largas). */}
+        <SkyArt
+          slug="orion"
+          variant="linhas"
+          className="absolute top-[14%] right-0 hidden size-[clamp(100px,calc((100vw-72rem)/2+1rem),300px)] xl:block"
+        />
       </div>
     </div>
   );

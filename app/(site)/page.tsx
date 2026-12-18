@@ -117,7 +117,7 @@ export default async function Home() {
             {/* Luz azul suave atrás da roda (degradê, sem filtro de desfoque). */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-[14%] -z-10 hidden bg-[radial-gradient(circle,rgb(86_150_235/0.6)_0,rgb(52_96_214/0.34)_38%,transparent_68%)] dark:block"
+              className="pointer-events-none absolute -inset-[14%] -z-10 hidden bg-[radial-gradient(circle,rgb(86_150_235/0.34)_0,rgb(52_96_214/0.18)_38%,transparent_68%)] dark:block"
             />
             <SkyWheel />
           </div>
