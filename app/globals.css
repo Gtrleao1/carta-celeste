@@ -505,28 +505,15 @@ html[data-intro="skip"] .intro {
  * posiÃ§Ã£o de repouso, entÃ£o nÃ£o hÃ¡ salto quando entram e nenhuma camada extra
  * Ã© criada enquanto a pÃ¡gina carrega.
  */
-@keyframes kv-sway {
-  to {
-    transform: translateX(1.8%);
-  }
-}
 @keyframes kv-vial {
   to {
     transform: translateY(5px) rotate(2deg);
   }
 }
-.kv-sea-a {
-  animation: kv-sway 14s ease-in-out 6s infinite alternate;
-}
-.kv-sea-b {
-  animation: kv-sway 9s ease-in-out 6s infinite alternate-reverse;
-}
 .kv-vial {
   animation: kv-vial 7s ease-in-out 6s infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {
-  .kv-sea-a,
-  .kv-sea-b,
   .kv-vial {
     animation: none;
   }
@@ -534,33 +521,5 @@ html[data-intro="skip"] .intro {
 @media print {
   .kv-scene {
     display: none !important;
-  }
-}
-
-/* Mar da abertura: versÃ£o pequena no celular, maior a partir do computador. */
-.kv-mar {
-  background: url("/kv/web/mar-m.webp") center / cover no-repeat;
-}
-/* O mar some no cÃ©u com um gradiente comum (mÃ¡scara custa mais para pintar). */
-.kv-mar-fade-a {
-  background-image:
-    linear-gradient(to bottom, #131a4b 0, rgb(19 26 75 / 0) 34%),
-    url("/kv/web/mar-m.webp");
-}
-.kv-mar-fade-b {
-  background-image:
-    linear-gradient(to bottom, #0f1540 0, rgb(15 21 64 / 0) 70%),
-    url("/kv/web/mar-m.webp");
-}
-@media (min-width: 48rem) {
-  .kv-mar-fade-a {
-    background-image:
-      linear-gradient(to bottom, #131a4b 0, rgb(19 26 75 / 0) 34%),
-      url("/kv/web/mar.webp");
-  }
-  .kv-mar-fade-b {
-    background-image:
-      linear-gradient(to bottom, #0f1540 0, rgb(15 21 64 / 0) 70%),
-      url("/kv/web/mar.webp");
   }
 }
