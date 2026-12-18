@@ -21,7 +21,10 @@ type Props = {
 // Duração de um vai e volta do céu (a janela é de 1 dia): leve, ~0,7°/s na Lua.
 const PERIOD_S = 40;
 // Quadros por segundo: o suficiente para parecer fluido sem pesar na pintura.
-const FRAME_MS = 1000 / 30;
+const FRAME_MS = 1000 / 20;
+// Só reescreve o que mudou de verdade: a Lua anda ~13°/dia, mas os planetas
+// lentos quase não saem do lugar num dia (menos de 0,015° por quadro).
+const MIN_MOVE_DEG = 0.015;
 const CENTER = 300;
 
 const norm180 = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
@@ -111,6 +114,10 @@ export function SkyMotion({
       houses[h[3] - 1]?.setAttribute("data-on", "");
     };
 
+    // Último ângulo escrito em cada planeta e último caminho das linhas.
+    const lastD = groups.map(() => Number.NaN);
+    let lastLines = "";
+
     const draw = () => {
       const f = days / stepDays;
       const i = Math.min(Math.floor(f), frames.length - 2);
@@ -119,6 +126,8 @@ export function SkyMotion({
       const shown = spreadAngles(lons.map((l) => wheelAngle(l, ascendant)));
       groups.forEach((g, j) => {
         const d = norm180(shown[j] - base[j]);
+        if (Math.abs(d - lastD[j]) < MIN_MOVE_DEG) return;
+        lastD[j] = d;
         g.setAttribute("transform", `rotate(${r2(-d)} ${CENTER} ${CENTER})`);
         // O símbolo gira de volta em torno de si mesmo, para ficar em pé.
         for (const glyph of glyphs[j]) {
@@ -138,16 +147,21 @@ export function SkyMotion({
           );
           return `${r2(p.x)} ${r2(p.y)}`;
         });
-        for (const { el, pairs } of lineSets) {
-          el.setAttribute(
+        // Pontas e linhas só mudam se algum ponto mudou (arredondado a 0,01 px).
+        const key = pts.join("|");
+        if (key !== lastLines) {
+          lastLines = key;
+          for (const { el, pairs } of lineSets) {
+            el.setAttribute(
+              "d",
+              pairs.map(([i, j]) => `M ${pts[i]} L ${pts[j]}`).join(" "),
+            );
+          }
+          dotPath?.setAttribute(
             "d",
-            pairs.map(([i, j]) => `M ${pts[i]} L ${pts[j]}`).join(" "),
+            dotIdx.map((i) => `M ${pts[i]} h0`).join(" "),
           );
         }
-        dotPath?.setAttribute(
-          "d",
-          dotIdx.map((i) => `M ${pts[i]} h0`).join(" "),
-        );
       }
       if (i !== lastFrame) {
         lastFrame = i;
