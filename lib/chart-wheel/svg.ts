@@ -60,6 +60,19 @@ const SECTOR_FILL = [
  * signos: fogo, terra, ar, água, repetida.
  */
 export const SKY_ELEMENT_COLORS = ["#8c1d3c", "#4d6a35", "#4f9be0", "#16346a"];
+/**
+ * Centro da roda do céu (decisão do dono, 2026-12-19): disco liso em azul-noite
+ * com um brilho suave no meio e poucas estrelas apagadas, para as linhas dos
+ * aspectos serem o que se lê (a foto do céu poluía a vista).
+ */
+const SKY_CORE_GRADIENT = (id: string) =>
+  `<radialGradient id="${id}" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#242a63"/><stop offset="0.55" stop-color="#141a47"/><stop offset="1" stop-color="#0b0f2e"/></radialGradient>`;
+const SKY_CORE_STARS = Array.from({ length: 18 }, (_, k) => {
+  // Pontos fixos (ângulo áureo): nada aleatório, o desenho é sempre o mesmo.
+  const r = 18 + ((k * 37) % 100);
+  const a = k * 137.508 * (Math.PI / 180);
+  return `<circle cx="${(300 + r * Math.cos(a)).toFixed(1)}" cy="${(300 + r * Math.sin(a)).toFixed(1)}" r="${k % 3 === 0 ? 1.1 : 0.7}" class="fill-foreground" fill-opacity="${k % 3 === 0 ? 0.45 : 0.28}"/>`;
+}).join("");
 /** Degradê radial de uma faixa; `inner` é a fração do raio onde a faixa começa. */
 export const skyBandGradient = (
   id: string,
@@ -283,7 +296,7 @@ export function renderChartWheelSvg(
     sky
       ? `<defs>${SKY_ELEMENT_COLORS.map((c, k) =>
           skyBandGradient(`${idPrefix}-el${k}`, c, C, R_OUT, R_SIGN_IN / R_OUT),
-        ).join("")}</defs>`
+        ).join("")}${SKY_CORE_GRADIENT(`${idPrefix}-core`)}</defs>`
       : "",
   );
 
@@ -338,7 +351,7 @@ export function renderChartWheelSvg(
   // Círculos internos
   out.push(
     sky
-      ? `<g aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R_HOUSE}" fill="none" class="stroke-primary/40" stroke-width="1"/><clipPath id="${idPrefix}-core"><circle cx="${C}" cy="${C}" r="${R_ASPECT}"/></clipPath><circle cx="${C}" cy="${C}" r="${R_ASPECT}" fill="#0b0f2e"/><image href="/kv/roda/ceu.webp" x="${C - R_ASPECT}" y="${C - R_ASPECT * 1.25}" width="${R_ASPECT * 2}" height="${R_ASPECT * 2.5}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${idPrefix}-core)" opacity="0.85"/><circle cx="${C}" cy="${C}" r="${R_ASPECT}" fill="none" class="stroke-primary" stroke-width="1.8"/></g>`
+      ? `<g aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R_HOUSE}" fill="none" class="stroke-primary/40" stroke-width="1"/><circle cx="${C}" cy="${C}" r="${R_ASPECT}" fill="url(#${idPrefix}-core)"/>${SKY_CORE_STARS}<circle cx="${C}" cy="${C}" r="${R_ASPECT}" fill="none" class="stroke-primary" stroke-width="1.8"/></g>`
       : `<g aria-hidden="true"><circle cx="${C}" cy="${C}" r="${R_HOUSE}" fill="none" class="stroke-muted-foreground/50" stroke-width="1"/><circle cx="${C}" cy="${C}" r="${R_ASPECT}" class="fill-card/60 stroke-muted-foreground/40" stroke-width="1"/></g>`,
   );
 
@@ -428,8 +441,8 @@ export function renderChartWheelSvg(
     const idx = (list: [number, number][]) =>
       list.map(([i, j]) => `${i}-${j}`).join(",");
     dyn.push(
-      `<path data-sky-lines="" data-pairs="${idx(harmonic)}" d="${lines(harmonic)}" class="stroke-water" fill="none" stroke-width="1.4" stroke-opacity="0.85" stroke-linecap="round"/>`,
-      `<path data-sky-lines="" data-pairs="${idx(tense)}" d="${lines(tense)}" class="stroke-fire" fill="none" stroke-width="1.4" stroke-opacity="0.85" stroke-linecap="round"/>`,
+      `<path data-sky-lines="" data-pairs="${idx(harmonic)}" d="${lines(harmonic)}" class="stroke-water" fill="none" stroke-width="1.7" stroke-opacity="0.95" stroke-linecap="round"/>`,
+      `<path data-sky-lines="" data-pairs="${idx(tense)}" d="${lines(tense)}" class="stroke-fire" fill="none" stroke-width="1.7" stroke-opacity="0.95" stroke-linecap="round"/>`,
       // Pontas: segmentos de comprimento zero com ponta redonda viram pontos.
       `<path data-sky-dots="${[...used].join(",")}" d="${[...used].map((i) => `M ${at(i)} h0`).join(" ")}" class="stroke-foreground" fill="none" stroke-width="5.2" stroke-linecap="round"/>`,
     );

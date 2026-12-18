@@ -134,13 +134,13 @@ describe("roda do mapa — modo céu em movimento", () => {
     expect(movingHrefs.length).toBeGreaterThan(0);
     for (const h of movingHrefs)
       expect(h).toMatch(/^\/kv\/roda\/p-[a-z]+\.webp$/);
-    expect(still).toContain("/kv/roda/ceu.webp");
+    expect(still).not.toContain("<image");
   });
 
-  it("só traz imagens do próprio site, pintadas pelo código (planetas e céu)", () => {
+  it("só traz imagens do próprio site, pintadas pelo código (só os planetas)", () => {
     const hrefs = [...sky.matchAll(/<image href="([^"]+)"/g)].map((m) => m[1]);
-    // 10 planetas pintados (o Nodo Norte fica só com o símbolo) + o céu do centro.
-    expect(hrefs).toHaveLength(11);
+    // 10 planetas pintados (o Nodo Norte fica só com o símbolo); o centro é liso.
+    expect(hrefs).toHaveLength(10);
     for (const h of hrefs) expect(h).toMatch(/^\/kv\/roda\/(p-)?[a-z]+\.webp$/);
     expect(render()).not.toContain("<image");
   });

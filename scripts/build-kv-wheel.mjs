@@ -1,5 +1,5 @@
 // Gera as imagens leves da roda da home a partir dos originais do kit em
-// public/kv: medalhões dos signos (96 px) e o céu do centro (360 px de largura).
+// public/kv: medalhões dos signos (96 px) e planetas pintados.
 // Uso: node scripts/build-kv-wheel.mjs
 import fs from "node:fs";
 import path from "node:path";
@@ -52,10 +52,6 @@ for (const p of [
     .webp({ quality: 80 })
     .toFile(path.join(out, `pg-${p}.webp`));
 }
-await sharp(path.join(dir, "ceu.webp"))
-  .resize(360)
-  .webp({ quality: 70 })
-  .toFile(path.join(out, "ceu.webp"));
 
 for (const f of fs.readdirSync(out)) {
   console.log(f, fs.statSync(path.join(out, f)).size);
