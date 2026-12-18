@@ -24,9 +24,6 @@ const jobs = [
     resize: { height: 260 },
     q: 50,
   })),
-  { from: "mar.webp", to: "mar-m.webp", resize: { width: 720 }, q: 50 },
-  { from: "mar.webp", to: "mar.webp", resize: { width: 1400 }, q: 50 },
-  { from: "folhagem.webp", to: "folhagem.webp", resize: { width: 240 }, q: 50 },
 ];
 for (const j of jobs) {
   const info = await sharp(path.join(dir, j.from))
