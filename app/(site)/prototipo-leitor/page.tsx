@@ -103,6 +103,7 @@ export default function PrototypePage() {
           wheel: (
             <ChartWheel
               chart={exampleChart}
+              kv
               idPrefix="leitor-ampliada"
               title="Roda ampliada do mapa astral de exemplo"
             />

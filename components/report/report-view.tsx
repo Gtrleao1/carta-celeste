@@ -119,6 +119,7 @@ export function ReportView({
             wheel: (
               <ChartWheel
                 chart={chart}
+                kv
                 idPrefix="relatorio-ampliada"
                 title={`Roda ampliada do mapa astral de ${productName}`}
               />

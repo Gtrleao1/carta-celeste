@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 
+import { HomeBlog } from "@/components/site/home-blog";
+import { HeroScene } from "@/components/site/hero-scene";
 import { ScrollToHash } from "@/components/site/scroll-to-hash";
 import { AnchorLink } from "@/components/site/anchor-link";
 import { SkyWheel } from "@/components/chart/sky-wheel";
@@ -11,6 +13,7 @@ import { IntroSplash } from "@/components/site/intro-splash";
 import { PlanetOrbit } from "@/components/site/planet-orbit";
 import { ProductCard } from "@/components/site/product-card";
 import { buttonVariants } from "@/components/ui/button";
+import { getLatestPosts } from "@/lib/blog/queries";
 import { formatBRL } from "@/lib/format";
 import { getActiveProducts } from "@/lib/products";
 import { CTA_LABEL, TESTIMONIALS } from "@/lib/site-config";
@@ -25,7 +28,10 @@ const CTA = CTA_LABEL;
 const DEFER = "[content-visibility:auto] [contain-intrinsic-size:auto_900px]";
 
 export default async function Home() {
-  const products = await getActiveProducts();
+  const [products, latestPosts] = await Promise.all([
+    getActiveProducts(),
+    getLatestPosts(3),
+  ]);
   const lowestPrice = products.length
     ? Math.min(...products.map((p) => p.price_cents))
     : null;
@@ -40,59 +46,86 @@ export default async function Home() {
         <DeletedNotice />
       </Suspense>
 
-      {/* 1. Hero */}
-      <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-8 md:grid-cols-2 md:py-6">
-        {/*
-         * No computador o texto fica um pouco abaixo do centro da coluna (roda
-         * e legenda), para não sobrar um vazio embaixo dele.
-         */}
-        <div className="grid gap-6 md:pt-8">
-          <p className="text-primary text-sm font-medium tracking-widest uppercase">
-            Mapa astral personalizado
-          </p>
-          <h1 className="text-5xl leading-[1.05] font-semibold text-balance sm:text-6xl">
-            Seu céu, sua história.
-          </h1>
-          <p className="text-muted-foreground max-w-prose text-lg leading-relaxed">
-            Uma leitura escrita só para você, a partir do céu do momento em que
-            você nasceu. Descubra quem você é, como sente, como ama e por que
-            age do seu jeito.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <AnchorLink
-              href="#mapas"
-              className={
-                buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"
-              }
+      {/* 1. Hero: cenário pintado atrás, conteúdo no mesmo desenho de antes */}
+      <div className="relative isolate">
+        <HeroScene />
+        <section className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pt-8 pb-28 md:min-h-[clamp(34rem,calc(100svh-4rem),54rem)] md:grid-cols-2 md:pt-6 md:pb-16">
+          {/*
+           * No computador o texto fica um pouco abaixo do centro da coluna (roda
+           * e legenda), para não sobrar um vazio embaixo dele.
+           */}
+          <div className="grid gap-6 md:pt-8">
+            <p className="text-primary text-sm font-medium tracking-widest uppercase">
+              Mapa astral personalizado
+            </p>
+            <h1 className="text-5xl leading-[1.02] font-semibold sm:text-6xl lg:text-[clamp(3.5rem,6vw,5.5rem)]">
+              Seu céu,
+              <br />
+              sua história.
+            </h1>
+            <svg
+              className="text-primary -my-1"
+              width="300"
+              height="16"
+              viewBox="0 0 300 16"
+              aria-hidden="true"
             >
-              {CTA}
-            </AnchorLink>
-            <AnchorLink
-              href="#mandala"
-              className={
-                buttonVariants({ size: "lg", variant: "outline" }) +
-                " h-12 px-6 text-base"
-              }
-            >
-              Ver como é por dentro
-            </AnchorLink>
+              <path
+                d="M0 8H128M172 8H300"
+                stroke="currentColor"
+                strokeWidth="1"
+              />
+              <path d="M150 1l7 7-7 7-7-7z" fill="currentColor" />
+              <circle cx="136" cy="8" r="2" fill="currentColor" />
+              <circle cx="164" cy="8" r="2" fill="currentColor" />
+            </svg>
+            <p className="text-muted-foreground max-w-prose text-lg leading-relaxed">
+              Uma leitura escrita só para você, a partir do céu do momento em
+              que você nasceu. Descubra quem você é, como sente, como ama e por
+              que age do seu jeito.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <AnchorLink
+                href="#mapas"
+                className={
+                  buttonVariants({ size: "lg" }) + " h-12 px-6 text-base"
+                }
+              >
+                {CTA}
+              </AnchorLink>
+              <AnchorLink
+                href="#mandala"
+                className={
+                  buttonVariants({ size: "lg", variant: "outline" }) +
+                  " h-12 px-6 text-base"
+                }
+              >
+                Ver como é por dentro
+              </AnchorLink>
+            </div>
+            <p className="text-muted-foreground border-border/60 hidden max-w-[27em] border-t pt-4 text-sm md:block">
+              A roda ao lado mostra o céu de hoje. O seu mapa usa o céu do dia,
+              da hora e do lugar em que você nasceu.
+            </p>
           </div>
-        </div>
-        {/*
-         * No computador a roda acompanha a altura da janela, para a abertura
-         * (com a legenda) caber na primeira tela: uma roda maior que a tela
-         * empurrava o texto para baixo e deixava um vazio sob o menu.
-         */}
-        <div className="mx-auto w-full max-w-[520px] md:max-w-[clamp(20rem,calc(100svh-12rem),32.5rem)]">
-          <SkyWheel />
-        </div>
-      </section>
+          {/*
+           * No computador a roda acompanha a altura da janela, para a abertura
+           * (com a legenda) caber na primeira tela: uma roda maior que a tela
+           * empurrava o texto para baixo e deixava um vazio sob o menu.
+           */}
+          <div className="mx-auto w-full max-w-[520px] md:max-w-[clamp(20rem,calc(100svh-12rem),32.5rem)]">
+            <SkyWheel />
+          </div>
+        </section>
+      </div>
 
       <ScrollToHash />
 
-      {/* 2. Muito além do seu signo solar */}
+      {/* 2. Muito além do seu signo solar (com os dez planetas em órbita) */}
       <div data-defer className={DEFER}>
-        <BeyondSign buyHref="#mapas" />
+        <BeyondSign buyHref="#mapas">
+          <PlanetOrbit />
+        </BeyondSign>
       </div>
 
       {/* 3. A mandala interativa */}
@@ -159,9 +192,9 @@ export default async function Home() {
         </section>
       )}
 
-      {/* 5. Os dez planetas em órbita */}
+      {/* 5. Últimos textos do blog (some se não houver nenhum publicado) */}
       <div data-defer className={DEFER}>
-        <PlanetOrbit />
+        <HomeBlog posts={latestPosts} />
       </div>
 
       {/* 6. Chamada final */}

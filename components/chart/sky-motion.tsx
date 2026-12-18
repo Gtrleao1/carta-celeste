@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { spreadAngles, wheelAngle } from "@/lib/chart-wheel/geometry";
+import { polar, spreadAngles, wheelAngle } from "@/lib/chart-wheel/geometry";
 
 type Props = {
   /** Id do elemento que contém o SVG gerado em modo `sky`. */
@@ -14,12 +14,17 @@ type Props = {
   stepDays: number;
   /** Longitude do Ascendente que fixa a roda. */
   ascendant: number | null;
+  /** Raio em que as linhas de aspecto tocam a roda (o mesmo do desenho do servidor). */
+  aspectRadius: number;
 };
 
 // Duração de um vai e volta do céu (a janela é de 1 dia): leve, ~0,7°/s na Lua.
 const PERIOD_S = 40;
 // Quadros por segundo: o suficiente para parecer fluido sem pesar na pintura.
-const FRAME_MS = 1000 / 30;
+const FRAME_MS = 1000 / 20;
+// Só reescreve o que mudou de verdade: a Lua anda ~13°/dia, mas os planetas
+// lentos quase não saem do lugar num dia (menos de 0,015° por quadro).
+const MIN_MOVE_DEG = 0.015;
 const CENTER = 300;
 
 const norm180 = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
@@ -41,6 +46,7 @@ export function SkyMotion({
   highlights,
   stepDays,
   ascendant,
+  aspectRadius,
 }: Props) {
   useEffect(() => {
     const root = document.getElementById(targetId);
@@ -54,12 +60,31 @@ export function SkyMotion({
     if (groups.length !== frames[0].length) return;
 
     const base = groups.map((g) => Number(g.dataset.angle));
-    const glyphs = groups.map((g) => {
-      const el = g.querySelector<SVGTextElement>("[data-glyph]");
-      return el
-        ? { el, x: el.getAttribute("x") ?? "0", y: el.getAttribute("y") ?? "0" }
-        : null;
-    });
+    // Símbolo e ℞ (quando há) giram de volta em torno de si mesmos.
+    const glyphs = groups.map((g) =>
+      Array.from(g.querySelectorAll<SVGElement>("[data-glyph]")).map((el) => ({
+        el,
+        x: el.getAttribute("x") ?? "0",
+        y: el.getAttribute("y") ?? "0",
+      })),
+    );
+    // Aspectos: 2 caminhos de linhas (harmônicos e tensos) e 1 de pontas. Só
+    // acompanham a posição dos planetas; reescrever 3 atributos por quadro é
+    // bem mais barato que mexer em dezenas de elementos.
+    const lineSets = Array.from(
+      root.querySelectorAll<SVGPathElement>("[data-sky-lines]"),
+    ).map((el) => ({
+      el,
+      pairs: (el.dataset.pairs ?? "")
+        .split(",")
+        .filter(Boolean)
+        .map((p) => p.split("-").map(Number)),
+    }));
+    const dotPath = root.querySelector<SVGPathElement>("[data-sky-dots]");
+    const dotIdx = (dotPath?.dataset.skyDots ?? "")
+      .split(",")
+      .filter(Boolean)
+      .map(Number);
     const signs = Array.from(
       root.querySelectorAll<SVGElement>("[data-hl-sign]"),
     );
@@ -89,6 +114,10 @@ export function SkyMotion({
       houses[h[3] - 1]?.setAttribute("data-on", "");
     };
 
+    // Último ângulo escrito em cada planeta e último caminho das linhas.
+    const lastD = groups.map(() => Number.NaN);
+    let lastLines = "";
+
     const draw = () => {
       const f = days / stepDays;
       const i = Math.min(Math.floor(f), frames.length - 2);
@@ -97,14 +126,43 @@ export function SkyMotion({
       const shown = spreadAngles(lons.map((l) => wheelAngle(l, ascendant)));
       groups.forEach((g, j) => {
         const d = norm180(shown[j] - base[j]);
+        if (Math.abs(d - lastD[j]) < MIN_MOVE_DEG) return;
+        lastD[j] = d;
         g.setAttribute("transform", `rotate(${r2(-d)} ${CENTER} ${CENTER})`);
-        const glyph = glyphs[j];
         // O símbolo gira de volta em torno de si mesmo, para ficar em pé.
-        glyph?.el.setAttribute(
-          "transform",
-          `rotate(${r2(d)} ${glyph.x} ${glyph.y})`,
-        );
+        for (const glyph of glyphs[j]) {
+          glyph.el.setAttribute(
+            "transform",
+            `rotate(${r2(d)} ${glyph.x} ${glyph.y})`,
+          );
+        }
       });
+      if (lineSets.length) {
+        const pts = lons.map((l) => {
+          const p = polar(
+            CENTER,
+            CENTER,
+            aspectRadius,
+            wheelAngle(l, ascendant),
+          );
+          return `${r2(p.x)} ${r2(p.y)}`;
+        });
+        // Pontas e linhas só mudam se algum ponto mudou (arredondado a 0,01 px).
+        const key = pts.join("|");
+        if (key !== lastLines) {
+          lastLines = key;
+          for (const { el, pairs } of lineSets) {
+            el.setAttribute(
+              "d",
+              pairs.map(([i, j]) => `M ${pts[i]} L ${pts[j]}`).join(" "),
+            );
+          }
+          dotPath?.setAttribute(
+            "d",
+            dotIdx.map((i) => `M ${pts[i]} h0`).join(" "),
+          );
+        }
+      }
       if (i !== lastFrame) {
         lastFrame = i;
         light(highlights[i]);
@@ -172,7 +230,7 @@ export function SkyMotion({
       io.disconnect();
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [targetId, frames, highlights, stepDays, ascendant]);
+  }, [targetId, frames, highlights, stepDays, ascendant, aspectRadius]);
 
   return null;
 }

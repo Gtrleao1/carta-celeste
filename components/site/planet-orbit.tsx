@@ -2,7 +2,12 @@ import type { CSSProperties } from "react";
 
 import { PlanetOrbitMotion } from "@/components/site/planet-orbit-motion";
 import { polar, wheelAngle } from "@/lib/chart-wheel/geometry";
-import { PLANET_GLYPHS, SIGN_GLYPHS } from "@/lib/chart-wheel/svg";
+import {
+  SIGN_SLUGS,
+  SKY_CORE_GRADIENT,
+  SKY_ELEMENT_COLORS,
+  skyBandGradient,
+} from "@/lib/chart-wheel/svg";
 
 const ORBIT_ID = "orbita-planetas";
 
@@ -10,12 +15,14 @@ type Planet = {
   id: string;
   name: string;
   text: string;
-  /** Cor da esfera (decorativa: o nome e a frase dizem tudo). */
-  color: string;
-  /** Diâmetro, em px, no desenho grande. */
+  /** Arquivo da ilustração em /kv/roda/pg-<arte>.webp. */
+  art: string;
+  /** Largura ÷ altura da ilustração (evita salto de layout). */
+  ratio: number;
+  /** Largura, em px, no desenho grande. */
   size: number;
-  ring?: boolean;
-  glow?: boolean;
+  /** Cor do brilho (só o Sol). */
+  glow?: string;
 };
 
 /** Os dez planetas do mapa, no sentido horário a partir do topo. */
@@ -24,56 +31,82 @@ const PLANETS: Planet[] = [
     id: "sun",
     name: "Sol",
     text: "quem você é",
-    color: "#e8a13c",
-    size: 68,
-    glow: true,
+    art: "sol",
+    ratio: 0.99,
+    size: 96,
+    glow: "#e8a13c",
   },
-  { id: "moon", name: "Lua", text: "o que sente", color: "#c9cbe0", size: 46 },
+  {
+    id: "moon",
+    name: "Lua",
+    text: "o que sente",
+    art: "lua",
+    ratio: 0.81,
+    size: 58,
+  },
   {
     id: "mercury",
     name: "Mercúrio",
     text: "como pensa",
-    color: "#a7a1c9",
-    size: 38,
+    art: "mercurio",
+    ratio: 1.82,
+    size: 78,
   },
-  { id: "venus", name: "Vênus", text: "como ama", color: "#d98f7a", size: 50 },
-  { id: "mars", name: "Marte", text: "como age", color: "#d8604c", size: 42 },
+  {
+    id: "venus",
+    name: "Vênus",
+    text: "como ama",
+    art: "venus",
+    ratio: 1.23,
+    size: 66,
+  },
+  {
+    id: "mars",
+    name: "Marte",
+    text: "como age",
+    art: "marte",
+    ratio: 1.17,
+    size: 58,
+  },
   {
     id: "jupiter",
     name: "Júpiter",
     text: "onde cresce",
-    color: "#c79a6b",
-    size: 66,
+    art: "jupiter",
+    ratio: 1.25,
+    size: 92,
   },
   {
     id: "saturn",
     name: "Saturno",
     text: "o que amadurece",
-    color: "#d4b06a",
-    size: 54,
-    ring: true,
+    art: "saturno",
+    ratio: 1.89,
+    size: 96,
   },
   {
     id: "uranus",
     name: "Urano",
     text: "sua liberdade",
-    color: "#6fc4cf",
-    size: 48,
-    ring: true,
+    art: "urano",
+    ratio: 0.63,
+    size: 60,
   },
   {
     id: "neptune",
     name: "Netuno",
     text: "seus sonhos",
-    color: "#6f95e0",
-    size: 46,
+    art: "netuno",
+    ratio: 0.98,
+    size: 52,
   },
   {
     id: "pluto",
     name: "Plutão",
     text: "o que renasce",
-    color: "#9a78c8",
-    size: 36,
+    art: "plutao",
+    ratio: 1.5,
+    size: 62,
   },
 ];
 
@@ -86,51 +119,70 @@ function at(index: number, rx: number, ry: number) {
   };
 }
 
-const sphere = (p: Planet): CSSProperties => ({
-  background: `radial-gradient(circle at 32% 28%, color-mix(in srgb, ${p.color} 50%, white), ${p.color} 52%, color-mix(in srgb, ${p.color} 52%, black))`,
-  boxShadow: p.glow
-    ? `0 0 44px 8px color-mix(in srgb, ${p.color} 45%, transparent)`
-    : undefined,
-});
-
-const ELEMENT_FILL = ["fill-fire", "fill-earth", "fill-air", "fill-water"];
-
-/** Mandala decorativa do centro: anéis, doze divisões e os signos. */
+/**
+ * Mandala decorativa do centro (novo visual): anel com os doze medalhões dos
+ * signos sobre faixas de elemento e o centro liso. Mesma convenção das
+ * rodas calculadas: Áries à esquerda e os signos no sentido anti-horário. As
+ * imagens são as mesmas da roda da abertura (já em cache).
+ */
 function CenterWheel() {
-  // Mesma convenção das rodas calculadas: 0° de Áries à esquerda (onde fica o
-  // Ascendente, início da casa 1) e os signos avançando no sentido anti-horário.
   const point = (r: number, longitude: number) => {
     const p = polar(100, 100, r, wheelAngle(longitude, null));
     return [Number(p.x.toFixed(2)), Number(p.y.toFixed(2))];
   };
+  const band = (i: number) => {
+    const [x0, y0] = point(98, i * 30);
+    const [x1, y1] = point(98, i * 30 + 30);
+    const [x2, y2] = point(70, i * 30 + 30);
+    const [x3, y3] = point(70, i * 30);
+    return `M${x0} ${y0}A98 98 0 0 0 ${x1} ${y1}L${x2} ${y2}A70 70 0 0 1 ${x3} ${y3}Z`;
+  };
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" className="h-full w-full">
-      <g fill="none" className="stroke-primary" strokeWidth="1">
-        <circle cx="100" cy="100" r="98" strokeOpacity="0.7" />
-        <circle cx="100" cy="100" r="74" strokeOpacity="0.45" />
-        <circle cx="100" cy="100" r="34" strokeOpacity="0.45" />
-        {Array.from({ length: 12 }, (_, i) => {
-          const [x1, y1] = point(34, i * 30);
-          const [x2, y2] = point(98, i * 30);
-          return (
-            <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} strokeOpacity="0.3" />
-          );
-        })}
-      </g>
-      {SIGN_GLYPHS.map((glyph, i) => {
-        const [x, y] = point(86, i * 30 + 15);
+      <defs
+        dangerouslySetInnerHTML={{
+          __html:
+            SKY_ELEMENT_COLORS.map((c, k) =>
+              skyBandGradient(`orbita-el${k}`, c, 100, 98, 70 / 98),
+            ).join("") + SKY_CORE_GRADIENT("orbita-core"),
+        }}
+      />
+      {Array.from({ length: 12 }, (_, i) => (
+        <path
+          key={i}
+          d={band(i)}
+          fill={`url(#orbita-el${i % 4})`}
+          className="stroke-primary/40"
+          strokeWidth="0.6"
+        />
+      ))}
+      <circle
+        cx="100"
+        cy="100"
+        r="70"
+        fill="url(#orbita-core)"
+        className="stroke-primary"
+        strokeWidth="1.2"
+      />
+      <circle
+        cx="100"
+        cy="100"
+        r="98"
+        fill="none"
+        className="stroke-primary"
+        strokeWidth="1.4"
+      />
+      {SIGN_SLUGS.map((slug, i) => {
+        const [x, y] = point(84, i * 30 + 15);
         return (
-          <text
-            key={glyph}
-            x={x}
-            y={y}
-            textAnchor="middle"
-            dominantBaseline="central"
-            fontSize="15"
-            className={`font-symbols ${ELEMENT_FILL[i % 4]}`}
-          >
-            {glyph}
-          </text>
+          <image
+            key={slug}
+            href={`/kv/roda/${slug}.webp`}
+            x={x - 11}
+            y={y - 11}
+            width="22"
+            height="22"
+          />
         );
       })}
     </svg>
@@ -145,10 +197,7 @@ function CenterWheel() {
  */
 export function PlanetOrbit() {
   return (
-    <section
-      aria-labelledby="titulo-planetas"
-      className="mx-auto w-full max-w-6xl px-4 pt-10 pb-2"
-    >
+    <section aria-labelledby="titulo-planetas" className="pt-8 pb-2">
       <h2 id="titulo-planetas" className="sr-only">
         O que cada planeta revela
       </h2>
@@ -167,7 +216,7 @@ export function PlanetOrbit() {
             <ellipse cx="450" cy="310" rx="368" ry="238" strokeOpacity="0.16" />
             <ellipse cx="450" cy="310" rx="340" ry="216" strokeOpacity="0.08" />
           </svg>
-          <div className="absolute top-1/2 left-1/2 w-[21%] -translate-x-1/2 -translate-y-1/2">
+          <div className="absolute top-1/2 left-1/2 w-[31%] -translate-x-1/2 -translate-y-1/2">
             <CenterWheel />
           </div>
         </div>
@@ -197,21 +246,27 @@ export function PlanetOrbit() {
                   {/* O balanço mexe só neste elemento. */}
                   <span
                     data-orbit-planet=""
-                    className="relative grid aspect-square w-10 place-items-center rounded-full lg:w-full"
-                    style={sphere(p)}
+                    className="relative grid w-full place-items-center"
+                    style={
+                      p.glow
+                        ? {
+                            borderRadius: "50%",
+                            boxShadow: `0 0 44px 8px color-mix(in srgb, ${p.glow} 40%, transparent)`,
+                          }
+                        : undefined
+                    }
                   >
-                    {p.ring && (
-                      <span
-                        className="absolute top-1/2 left-1/2 h-[28%] w-[150%] -translate-x-1/2 -translate-y-1/2 -rotate-[14deg] rounded-[50%] border-[1.5px]"
-                        style={{
-                          borderColor: `color-mix(in srgb, ${p.color} 75%, transparent)`,
-                        }}
-                      />
-                    )}
-                    {/* Texto escuro sobre a esfera clara; U+FE0E: nunca emoji. */}
-                    <span className="font-symbols relative text-lg leading-none text-[#151936] lg:text-xl">
-                      {`${PLANET_GLYPHS[p.id]}︎`}
-                    </span>
+                    {/* Ilustração pintada do kit; decorativa (o nome está ao lado). */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/kv/roda/pg-${p.art}.webp`}
+                      alt=""
+                      width={Math.round(200 * Math.min(1, p.ratio))}
+                      height={Math.round(200 / Math.max(1, p.ratio))}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto w-full"
+                    />
                   </span>
                 </span>
                 <span className="min-w-0 lg:absolute lg:top-[var(--ly)] lg:left-[var(--lx)] lg:w-40 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:text-center">

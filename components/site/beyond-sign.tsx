@@ -1,85 +1,54 @@
+/* eslint-disable @next/next/no-img-element -- arquivos já no tamanho em que aparecem (public/kv/web); sem hidratação extra */
 import type { ReactNode } from "react";
 
 import { AnchorLink } from "@/components/site/anchor-link";
 import { buttonVariants } from "@/components/ui/button";
 import { CTA_LABEL } from "@/lib/site-config";
 
-const ICON = {
-  className: "size-7",
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.5,
-  strokeLinecap: "round" as const,
-  strokeLinejoin: "round" as const,
-  "aria-hidden": true,
+type Topic = {
+  title: string;
+  question: string;
+  text: string;
+  image: { src: string; width: number; height: number };
 };
 
-type Topic = { title: string; question: string; text: string; icon: ReactNode };
-
-/** Temas da leitura, na linguagem de quem pergunta. Ícones desenhados no código. */
+/** Temas da leitura, na linguagem de quem pergunta. Ilustrações do KV (decorativas). */
 const TOPICS: Topic[] = [
   {
     title: "Sua identidade",
     question: "Por que os outros te veem de um jeito e você se sente de outro?",
     text: "Sol, Lua e Ascendente, e como os três conversam dentro de você.",
-    icon: (
-      <svg {...ICON}>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" />
-      </svg>
-    ),
+    image: { src: "/kv/web/c-identidade.webp", width: 380, height: 260 },
   },
   {
     title: "Suas emoções",
     question: "O que você precisa para se sentir em paz?",
     text: "Como você sente, o que te acolhe e o que te desestabiliza.",
-    icon: (
-      <svg {...ICON}>
-        <path d="M12 3C9 7.5 5 11 5 15a7 7 0 0 0 14 0c0-4-4-7.5-7-12Z" />
-      </svg>
-    ),
+    image: { src: "/kv/web/c-emocoes.webp", width: 214, height: 260 },
   },
   {
     title: "Sua dinâmica relacional",
     question: "O que você procura no amor e onde costuma tropeçar?",
     text: "Seu jeito de se aproximar, de conquistar e de se proteger.",
-    icon: (
-      <svg {...ICON}>
-        <circle cx="9" cy="12" r="5.5" />
-        <circle cx="15" cy="12" r="5.5" />
-      </svg>
-    ),
+    image: { src: "/kv/web/c-relacional.webp", width: 226, height: 260 },
   },
   {
     title: "Seu comportamento",
     question: "Como você reage, decide e recomeça?",
     text: "Seus impulsos, seu ritmo e a energia que te move.",
-    icon: (
-      <svg {...ICON}>
-        <path d="M12 3c.8 4 5 6 5 11a5 5 0 0 1-10 0c0-2 .9-3.2 2-4 0 2 .8 3 2 3-.5-3 .2-6 1-10Z" />
-      </svg>
-    ),
+    image: { src: "/kv/web/c-comportamento.webp", width: 215, height: 260 },
   },
   {
     title: "Seu trabalho e seus talentos",
     question: "Onde o seu jeito rende mais?",
     text: "O que te motiva e que talentos aparecem na forma como você trabalha.",
-    icon: (
-      <svg {...ICON}>
-        <path d="M3 19 9.5 8l4 7 2.5-4 5 8Z" />
-      </svg>
-    ),
+    image: { src: "/kv/web/c-trabalho.webp", width: 174, height: 260 },
   },
   {
     title: "Suas tensões internas",
     question: "Por que parte de você puxa para um lado e parte para o outro?",
     text: "Os conflitos do seu mapa, com o lado difícil e o lado que vira força.",
-    icon: (
-      <svg {...ICON}>
-        <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4" />
-      </svg>
-    ),
+    image: { src: "/kv/web/c-tensoes.webp", width: 281, height: 260 },
   },
 ];
 
@@ -87,7 +56,14 @@ const TOPICS: Topic[] = [
  * "Muito além do seu signo solar": o que a pessoa vai descobrir sobre si,
  * ligado às partes da leitura. Texto e ícones estáticos (sem cliente).
  */
-export function BeyondSign({ buyHref }: { buyHref: string }) {
+export function BeyondSign({
+  buyHref,
+  children,
+}: {
+  buyHref: string;
+  /** Entra entre o parágrafo de abertura e os cartões (a roda dos planetas). */
+  children?: ReactNode;
+}) {
   return (
     <section
       id="descobrir"
@@ -107,15 +83,25 @@ export function BeyondSign({ buyHref }: { buyHref: string }) {
         uma leitura completa integrando personalidade e comportamento.
       </p>
 
+      {children}
+
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {TOPICS.map((t) => (
+        {TOPICS.map((t, i) => (
           <li
             key={t.title}
-            className="bg-card border-border grid content-start gap-3 rounded-xl border p-6"
+            className="kv-frame bg-card grid content-start gap-3 p-6"
           >
-            <span className="text-primary">{t.icon}</span>
-            <p className="text-muted-foreground text-sm font-medium tracking-wide uppercase">
-              {t.title}
+            <img
+              src={t.image.src}
+              alt=""
+              decoding="async"
+              loading="lazy"
+              width={t.image.width}
+              height={t.image.height}
+              className="h-[130px] w-auto drop-shadow-[0_10px_14px_rgb(0_0_0/0.5)]"
+            />
+            <p className="text-primary text-xs font-medium tracking-[0.22em] uppercase">
+              {`Nº ${i + 1} · ${t.title}`}
             </p>
             <h3 className="font-heading text-2xl leading-snug font-semibold">
               {t.question}

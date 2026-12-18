@@ -38,6 +38,21 @@ export async function getPublishedPosts(): Promise<PostSummary[]> {
   return (data ?? []) as PostSummary[];
 }
 
+/** Os `limit` textos publicados mais novos (para a home). Sem Supabase, lista vazia. */
+export async function getLatestPosts(limit = 3): Promise<PostSummary[]> {
+  const supabase = createPublicClient();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from("posts")
+    .select(SUMMARY)
+    .eq("status", "published")
+    .lte("published_at", nowIso())
+    .order("published_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Erro ao buscar posts: ${error.message}`);
+  return (data ?? []) as PostSummary[];
+}
+
 export async function getPublishedPostBySlug(
   slug: string,
 ): Promise<Post | null> {
