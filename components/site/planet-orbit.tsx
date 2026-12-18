@@ -2,7 +2,11 @@ import type { CSSProperties } from "react";
 
 import { PlanetOrbitMotion } from "@/components/site/planet-orbit-motion";
 import { polar, wheelAngle } from "@/lib/chart-wheel/geometry";
-import { SIGN_SLUGS } from "@/lib/chart-wheel/svg";
+import {
+  SIGN_SLUGS,
+  SKY_ELEMENT_COLORS,
+  skyBandGradient,
+} from "@/lib/chart-wheel/svg";
 
 const ORBIT_ID = "orbita-planetas";
 
@@ -114,14 +118,6 @@ function at(index: number, rx: number, ry: number) {
   };
 }
 
-// Escritas por inteiro: o Tailwind só gera as classes que aparecem no código.
-const BAND_FILL = [
-  "fill-fire/30",
-  "fill-earth/30",
-  "fill-air/30",
-  "fill-water/30",
-];
-
 /**
  * Mandala decorativa do centro (novo visual): anel com os doze medalhões dos
  * signos sobre faixas de elemento e a caravela no meio. Mesma convenção das
@@ -142,11 +138,19 @@ function CenterWheel() {
   };
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" className="h-full w-full">
+      <defs
+        dangerouslySetInnerHTML={{
+          __html: SKY_ELEMENT_COLORS.map((c, k) =>
+            skyBandGradient(`orbita-el${k}`, c, 100, 98, 70 / 98),
+          ).join(""),
+        }}
+      />
       {Array.from({ length: 12 }, (_, i) => (
         <path
           key={i}
           d={band(i)}
-          className={`${BAND_FILL[i % 4]} stroke-primary/40`}
+          fill={`url(#orbita-el${i % 4})`}
+          className="stroke-primary/40"
           strokeWidth="0.6"
         />
       ))}

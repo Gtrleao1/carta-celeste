@@ -53,14 +53,22 @@ const SECTOR_FILL = [
   "fill-air/20",
   "fill-water/20",
 ];
-// Na roda do céu as faixas são um pouco mais fortes. As classes ficam escritas
-// por inteiro: o Tailwind só gera o que aparece literalmente no código.
-const SKY_SECTOR_FILL = [
-  "fill-fire/30",
-  "fill-earth/30",
-  "fill-air/30",
-  "fill-water/30",
-];
+/**
+ * Cores das faixas dos signos na roda do céu (decisão do dono, 2026-12-19):
+ * fogo vinho, terra verde musgo, ar azul claro, água azul marinho. Sempre com
+ * transparência e degradê (mais claro por dentro), nunca chapadas. Ordem dos
+ * signos: fogo, terra, ar, água, repetida.
+ */
+export const SKY_ELEMENT_COLORS = ["#8c1d3c", "#4d6a35", "#4f9be0", "#16346a"];
+/** Degradê radial de uma faixa; `inner` é a fração do raio onde a faixa começa. */
+export const skyBandGradient = (
+  id: string,
+  color: string,
+  center: number,
+  radius: number,
+  inner: number,
+) =>
+  `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${center}" cy="${center}" r="${radius}"><stop offset="${inner}" stop-color="${color}" stop-opacity="0.3"/><stop offset="1" stop-color="${color}" stop-opacity="0.62"/></radialGradient>`;
 const SIGN_TEXT = ["fill-fire", "fill-earth", "fill-air", "fill-water"];
 
 /** Medalhões pintados dos signos (novo visual), usados só na roda da home. */
@@ -272,6 +280,11 @@ export function renderChartWheelSvg(
     }${className ? ` ${esc(className)}` : ""}" data-testid="chart-wheel">`,
     `<title id="${titleId}">${esc(title)}</title>`,
     `<desc id="${descId}">${esc(describeChart(chart))}</desc>`,
+    sky
+      ? `<defs>${SKY_ELEMENT_COLORS.map((c, k) =>
+          skyBandGradient(`${idPrefix}-el${k}`, c, C, R_OUT, R_SIGN_IN / R_OUT),
+        ).join("")}</defs>`
+      : "",
   );
 
   // Anel decorativo externo (pontilhado).
@@ -286,13 +299,15 @@ export function renderChartWheelSvg(
     const glyph = polar(C, C, sky ? 271 : 263, a0 + 15);
     const abbr = polar(C, C, 251, a0 + 15);
     out.push(
-      `<path d="${sectorPath(a0, a0 + 30)}" class="${sky ? SKY_SECTOR_FILL[i % 4] : SECTOR_FILL[i % 4]} stroke-border" stroke-width="1"/>`,
+      sky
+        ? `<path d="${sectorPath(a0, a0 + 30)}" fill="url(#${idPrefix}-el${i % 4})" class="stroke-border" stroke-width="1"/>`
+        : `<path d="${sectorPath(a0, a0 + 30)}" class="${SECTOR_FILL[i % 4]} stroke-border" stroke-width="1"/>`,
       sky
         ? text(
             glyph.x,
             glyph.y,
             21,
-            `font-symbols ${SIGN_TEXT[i % 4]}`,
+            "font-symbols fill-foreground",
             SIGN_GLYPHS[i],
           ) +
             text(
