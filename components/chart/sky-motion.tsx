@@ -59,13 +59,11 @@ export function SkyMotion({
     const base = groups.map((g) => Number(g.dataset.angle));
     // Símbolo e ℞ (quando há) giram de volta em torno de si mesmos.
     const glyphs = groups.map((g) =>
-      Array.from(g.querySelectorAll<SVGTextElement>("[data-glyph]")).map(
-        (el) => ({
-          el,
-          x: el.getAttribute("x") ?? "0",
-          y: el.getAttribute("y") ?? "0",
-        }),
-      ),
+      Array.from(g.querySelectorAll<SVGElement>("[data-glyph]")).map((el) => ({
+        el,
+        x: el.getAttribute("x") ?? "0",
+        y: el.getAttribute("y") ?? "0",
+      })),
     );
     // Aspectos: 2 caminhos de linhas (harmônicos e tensos) e 1 de pontas. Só
     // acompanham a posição dos planetas; reescrever 3 atributos por quadro é

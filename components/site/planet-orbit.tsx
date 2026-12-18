@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 import { PlanetOrbitMotion } from "@/components/site/planet-orbit-motion";
 import { polar, wheelAngle } from "@/lib/chart-wheel/geometry";
-import { PLANET_GLYPHS, SIGN_SLUGS } from "@/lib/chart-wheel/svg";
+import { SIGN_SLUGS } from "@/lib/chart-wheel/svg";
 
 const ORBIT_ID = "orbita-planetas";
 
@@ -10,12 +10,14 @@ type Planet = {
   id: string;
   name: string;
   text: string;
-  /** Cor da esfera (decorativa: o nome e a frase dizem tudo). */
-  color: string;
-  /** Diâmetro, em px, no desenho grande. */
+  /** Arquivo da ilustração em /kv/roda/pg-<arte>.webp. */
+  art: string;
+  /** Largura ÷ altura da ilustração (evita salto de layout). */
+  ratio: number;
+  /** Largura, em px, no desenho grande. */
   size: number;
-  ring?: boolean;
-  glow?: boolean;
+  /** Cor do brilho (só o Sol). */
+  glow?: string;
 };
 
 /** Os dez planetas do mapa, no sentido horário a partir do topo. */
@@ -24,56 +26,82 @@ const PLANETS: Planet[] = [
     id: "sun",
     name: "Sol",
     text: "quem você é",
-    color: "#e8a13c",
-    size: 68,
-    glow: true,
+    art: "sol",
+    ratio: 0.99,
+    size: 96,
+    glow: "#e8a13c",
   },
-  { id: "moon", name: "Lua", text: "o que sente", color: "#c9cbe0", size: 46 },
+  {
+    id: "moon",
+    name: "Lua",
+    text: "o que sente",
+    art: "lua",
+    ratio: 0.81,
+    size: 58,
+  },
   {
     id: "mercury",
     name: "Mercúrio",
     text: "como pensa",
-    color: "#a7a1c9",
-    size: 38,
+    art: "mercurio",
+    ratio: 1.82,
+    size: 78,
   },
-  { id: "venus", name: "Vênus", text: "como ama", color: "#d98f7a", size: 50 },
-  { id: "mars", name: "Marte", text: "como age", color: "#d8604c", size: 42 },
+  {
+    id: "venus",
+    name: "Vênus",
+    text: "como ama",
+    art: "venus",
+    ratio: 1.23,
+    size: 66,
+  },
+  {
+    id: "mars",
+    name: "Marte",
+    text: "como age",
+    art: "marte",
+    ratio: 1.17,
+    size: 58,
+  },
   {
     id: "jupiter",
     name: "Júpiter",
     text: "onde cresce",
-    color: "#c79a6b",
-    size: 66,
+    art: "jupiter",
+    ratio: 1.25,
+    size: 92,
   },
   {
     id: "saturn",
     name: "Saturno",
     text: "o que amadurece",
-    color: "#d4b06a",
-    size: 54,
-    ring: true,
+    art: "saturno",
+    ratio: 1.89,
+    size: 96,
   },
   {
     id: "uranus",
     name: "Urano",
     text: "sua liberdade",
-    color: "#6fc4cf",
-    size: 48,
-    ring: true,
+    art: "urano",
+    ratio: 0.63,
+    size: 60,
   },
   {
     id: "neptune",
     name: "Netuno",
     text: "seus sonhos",
-    color: "#6f95e0",
-    size: 46,
+    art: "netuno",
+    ratio: 0.98,
+    size: 52,
   },
   {
     id: "pluto",
     name: "Plutão",
     text: "o que renasce",
-    color: "#9a78c8",
-    size: 36,
+    art: "plutao",
+    ratio: 1.5,
+    size: 62,
   },
 ];
 
@@ -85,13 +113,6 @@ function at(index: number, rx: number, ry: number) {
     y: `${(50 + ry * Math.sin(a)).toFixed(2)}%`,
   };
 }
-
-const sphere = (p: Planet): CSSProperties => ({
-  background: `radial-gradient(circle at 32% 28%, color-mix(in srgb, ${p.color} 50%, white), ${p.color} 52%, color-mix(in srgb, ${p.color} 52%, black))`,
-  boxShadow: p.glow
-    ? `0 0 44px 8px color-mix(in srgb, ${p.color} 45%, transparent)`
-    : undefined,
-});
 
 // Escritas por inteiro: o Tailwind só gera as classes que aparecem no código.
 const BAND_FILL = [
@@ -225,21 +246,27 @@ export function PlanetOrbit() {
                   {/* O balanço mexe só neste elemento. */}
                   <span
                     data-orbit-planet=""
-                    className="relative grid aspect-square w-10 place-items-center rounded-full lg:w-full"
-                    style={sphere(p)}
+                    className="relative grid w-full place-items-center"
+                    style={
+                      p.glow
+                        ? {
+                            borderRadius: "50%",
+                            boxShadow: `0 0 44px 8px color-mix(in srgb, ${p.glow} 40%, transparent)`,
+                          }
+                        : undefined
+                    }
                   >
-                    {p.ring && (
-                      <span
-                        className="absolute top-1/2 left-1/2 h-[28%] w-[150%] -translate-x-1/2 -translate-y-1/2 -rotate-[14deg] rounded-[50%] border-[1.5px]"
-                        style={{
-                          borderColor: `color-mix(in srgb, ${p.color} 75%, transparent)`,
-                        }}
-                      />
-                    )}
-                    {/* Texto escuro sobre a esfera clara; U+FE0E: nunca emoji. */}
-                    <span className="font-symbols relative text-lg leading-none text-[#151936] lg:text-xl">
-                      {`${PLANET_GLYPHS[p.id]}︎`}
-                    </span>
+                    {/* Ilustração pintada do kit; decorativa (o nome está ao lado). */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={`/kv/roda/pg-${p.art}.webp`}
+                      alt=""
+                      width={Math.round(200 * Math.min(1, p.ratio))}
+                      height={Math.round(200 / Math.max(1, p.ratio))}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-auto w-full"
+                    />
                   </span>
                 </span>
                 <span className="min-w-0 lg:absolute lg:top-[var(--ly)] lg:left-[var(--lx)] lg:w-40 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:text-center">

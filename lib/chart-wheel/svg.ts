@@ -84,6 +84,34 @@ export const SKY_ASPECT_RADIUS = 128;
 // Raios (viewBox centrado em 300,300).
 const C = 300;
 const R_OUT = 285;
+/** Planetas pintados do kit (cópias leves em public/kv/roda) e a cor de fundo de cada disco. */
+const SKY_PLANET_ART: Record<string, { slug: string; color: string }> = {
+  sun: { slug: "sol", color: "#d9b26a" },
+  moon: { slug: "lua", color: "#9aa4c8" },
+  mercury: { slug: "mercurio", color: "#7f9aa6" },
+  venus: { slug: "venus", color: "#d98fa8" },
+  mars: { slug: "marte", color: "#c4513a" },
+  jupiter: { slug: "jupiter", color: "#cf8a4e" },
+  saturn: { slug: "saturno", color: "#a8924f" },
+  uranus: { slug: "urano", color: "#45b4c4" },
+  neptune: { slug: "netuno", color: "#4a6fd0" },
+  pluto: { slug: "plutao", color: "#8c6a8a" },
+};
+/** Abreviação de cada signo, na roda do céu (o símbolo sozinho é difícil de reconhecer). */
+const SIGN_ABBR = [
+  "ARI",
+  "TOU",
+  "GEM",
+  "CAN",
+  "LEÃ",
+  "VIR",
+  "LIB",
+  "ESC",
+  "SAG",
+  "CAP",
+  "AQU",
+  "PEI",
+];
 const R_SIGN_IN = 240;
 const R_GLYPH = 206;
 const R_DEGREE = 180;
@@ -255,11 +283,26 @@ export function renderChartWheelSvg(
   out.push(`<g class="wheel-fade" ${delay(0)}>`);
   SIGNS.forEach((sign, i) => {
     const a0 = ang(i * 30);
-    const glyph = polar(C, C, 263, a0 + 15);
+    const glyph = polar(C, C, sky ? 271 : 263, a0 + 15);
+    const abbr = polar(C, C, 251, a0 + 15);
     out.push(
       `<path d="${sectorPath(a0, a0 + 30)}" class="${sky ? SKY_SECTOR_FILL[i % 4] : SECTOR_FILL[i % 4]} stroke-border" stroke-width="1"/>`,
       sky
-        ? `<image href="/kv/roda/${SIGN_SLUGS[i]}.webp" x="${f(glyph.x - 19)}" y="${f(glyph.y - 19)}" width="38" height="38" aria-hidden="true"/>`
+        ? text(
+            glyph.x,
+            glyph.y,
+            21,
+            `font-symbols ${SIGN_TEXT[i % 4]}`,
+            SIGN_GLYPHS[i],
+          ) +
+            text(
+              abbr.x,
+              abbr.y,
+              10,
+              "fill-foreground",
+              SIGN_ABBR[i],
+              ' font-weight="600" letter-spacing="0.6"',
+            )
         : text(
             glyph.x,
             glyph.y,
@@ -411,17 +454,19 @@ export function renderChartWheelSvg(
       // Nome ao passar o mouse; o círculo invisível aumenta a área do símbolo.
       `<title>${esc(planet.name)}</title>`,
       sky
-        ? `<circle cx="${f(glyph.x)}" cy="${f(glyph.y)}" r="15" class="fill-background stroke-foreground" stroke-width="1.5"/>`
+        ? `<circle cx="${f(glyph.x)}" cy="${f(glyph.y)}" r="19" fill="${SKY_PLANET_ART[planet.id]?.color ?? "#0b0f2e"}" fill-opacity="0.55" class="stroke-primary" stroke-width="1.6"/>`
         : `<circle cx="${f(glyph.x)}" cy="${f(glyph.y)}" r="15" fill="transparent"/>`,
       `<line x1="${f(from.x)}" y1="${f(from.y)}" x2="${f(to.x)}" y2="${f(to.y)}" class="stroke-primary/60" stroke-width="0.8"/>`,
-      text(
-        glyph.x,
-        glyph.y,
-        21,
-        "fill-foreground font-symbols",
-        PLANET_GLYPHS[planet.id] + TEXT,
-        sky ? " data-glyph" : "",
-      ),
+      sky && SKY_PLANET_ART[planet.id]
+        ? `<g data-glyph="" x="${f(glyph.x)}" y="${f(glyph.y)}"><image href="/kv/roda/p-${SKY_PLANET_ART[planet.id].slug}.webp" x="${f(glyph.x - 17)}" y="${f(glyph.y - 17)}" width="34" height="34" preserveAspectRatio="xMidYMid meet"/></g>`
+        : text(
+            glyph.x,
+            glyph.y,
+            21,
+            "fill-foreground font-symbols",
+            PLANET_GLYPHS[planet.id] + TEXT,
+            sky ? " data-glyph" : "",
+          ),
       sky
         ? ""
         : text(

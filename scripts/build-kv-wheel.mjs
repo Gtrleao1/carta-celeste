@@ -29,6 +29,29 @@ for (const s of signs) {
     .webp({ quality: 80 })
     .toFile(path.join(out, `${s}.webp`));
 }
+// Planetas pintados (discos da roda do céu, 28 px exibidos; 2x para telas nítidas).
+for (const p of [
+  "sol",
+  "lua",
+  "mercurio",
+  "venus",
+  "marte",
+  "jupiter",
+  "saturno",
+  "urano",
+  "netuno",
+  "plutao",
+]) {
+  await sharp(path.join(dir, `p-${p}.webp`))
+    .resize(64, 64, { fit: "inside" })
+    .webp({ quality: 80 })
+    .toFile(path.join(out, `p-${p}.webp`));
+  // Versão maior, para a órbita dos planetas (até ~100 px exibidos).
+  await sharp(path.join(dir, `p-${p}.webp`))
+    .resize(200, 200, { fit: "inside" })
+    .webp({ quality: 80 })
+    .toFile(path.join(out, `pg-${p}.webp`));
+}
 await sharp(path.join(dir, "ceu.webp"))
   .resize(360)
   .webp({ quality: 70 })

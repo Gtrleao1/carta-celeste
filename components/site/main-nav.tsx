@@ -16,6 +16,8 @@ const linkClass =
 type Item = { href: string; label: string; button?: boolean; section?: string };
 
 const BLOG: Item = { href: "/blog", label: "Blog", section: "/blog" };
+/** Dentro do blog, o item "Blog" não leva a lugar nenhum: vira "Home". */
+const HOME: Item = { href: "/", label: "Home" };
 
 /** Visitante: o menu vende. */
 const VISITOR: Item[] = [
@@ -56,7 +58,10 @@ export function MainNav() {
 
   // O botão do visitante leva sempre ao formulário da home, nunca à tela de
   // entrar (`/comprar` é área protegida).
-  const items = logged ? CUSTOMER : VISITOR;
+  const inBlog = pathname === "/blog" || pathname.startsWith("/blog/");
+  const items = (logged ? CUSTOMER : VISITOR).map((item) =>
+    inBlog && item === BLOG ? HOME : item,
+  );
   const isCurrent = (item: Item) =>
     !!item.section &&
     (pathname === item.section || pathname.startsWith(`${item.section}/`));
